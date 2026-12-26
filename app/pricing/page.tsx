@@ -1,12 +1,15 @@
 import { PricingPageContent } from "@/components/billing/PricingPageContent";
 import { StaticMarketingPage } from "@/components/marketing/StaticMarketingPage";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { pageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Pricing — Newsly",
-  description: "Free and Pro plans for Newsly research and briefings.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Pricing",
+  description:
+    "Compare Newsly Free and Pro: source-backed news briefings and research chat for free, with stock, ETF and mutual fund reports and API access on Pro.",
+  path: "/pricing",
+});
 
 export default async function PricingPage() {
   const user = await getAuthenticatedUser();

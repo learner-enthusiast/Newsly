@@ -203,6 +203,7 @@ export function NewsStoryDetailView({
             <NewsStoryCard
               story={story}
               rank={1}
+              isPageHeading
               showActions={Boolean(isSignedIn) && showStoryActions}
               guestActionsVisible={!isSignedIn && showEngagement}
               ownerDetailMode={story.canEdit}

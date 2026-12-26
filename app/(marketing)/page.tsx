@@ -1,12 +1,22 @@
 import { ScrollHero } from "@/components/landing/ScrollHero";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { appBaseUrl } from "@/lib/api/v1/baseUrl";
+import { pageMetadata, SITE_DESCRIPTION } from "@/lib/seo/metadata";
+import { siteStructuredData } from "@/lib/seo/structuredData";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Newsly — Know it first",
-  description:
-    "AI-ranked news for India, the world and your city, plus stock, ETF and mutual fund research.",
-};
+  absoluteTitle: true,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
 
 export default function LandingPage() {
-  return <ScrollHero />;
+  return (
+    <>
+      <JsonLd data={siteStructuredData(appBaseUrl())} />
+      <ScrollHero />
+    </>
+  );
 }

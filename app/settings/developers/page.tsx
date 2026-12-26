@@ -8,7 +8,7 @@ import { getUserFeatureUsage } from "@/lib/usage/queries";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Developers — Newsly",
+  title: "Developers",
   description: "API keys and usage for the Newsly API.",
 };
 

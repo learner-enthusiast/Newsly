@@ -18,16 +18,21 @@ export function useNewsMetroSuggestions(query: string) {
   const generationRef = useRef(0);
 
   const trimmed = query.trim();
+  const tooShort = trimmed.length < MIN_QUERY_LENGTH;
+
+  if (tooShort && (metros.length > 0 || loading || error !== null)) {
+    setMetros([]);
+    setLoading(false);
+    setError(null);
+  }
 
   useEffect(() => {
-    if (trimmed.length < MIN_QUERY_LENGTH) {
-      setMetros([]);
-      setLoading(false);
-      setError(null);
+    // Also bumped for short queries, so a request still in flight is ignored.
+    const generation = ++generationRef.current;
+    if (tooShort) {
       return;
     }
 
-    const generation = ++generationRef.current;
     const timer = window.setTimeout(() => {
       void (async () => {
         setLoading(true);
@@ -60,7 +65,7 @@ export function useNewsMetroSuggestions(query: string) {
     }, DEBOUNCE_MS);
 
     return () => window.clearTimeout(timer);
-  }, [trimmed]);
+  }, [trimmed, tooShort]);
 
   return { metros, loading, error, minQueryLength: MIN_QUERY_LENGTH };
 }

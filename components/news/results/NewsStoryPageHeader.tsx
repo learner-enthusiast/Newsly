@@ -52,7 +52,11 @@ export function NewsStoryPageHeader({
               {story.upvotes} upvotes
             </Badge>
             {publishedLabel ? (
-              <Badge variant="outline">{publishedLabel}</Badge>
+              <Badge variant="outline">
+                <time dateTime={story.publishedAt ?? undefined} suppressHydrationWarning>
+                  {publishedLabel}
+                </time>
+              </Badge>
             ) : null}
           </div>
           {canViewFullBriefing && newsRequestId ? (

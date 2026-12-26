@@ -22,7 +22,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Provider usage — Admin",
+  title: "Provider usage",
   robots: { index: false },
 };
 

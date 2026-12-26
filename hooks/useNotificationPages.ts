@@ -74,6 +74,18 @@ export function useNotificationPages(
   const nextOlderCursorRef = useRef<NotificationListCursor | null>(null);
   const loadOlderInFlightRef = useRef(false);
 
+  const [prevEnabled, setPrevEnabled] = useState(enabled);
+  if (prevEnabled !== enabled) {
+    setPrevEnabled(enabled);
+    setLoadingInitial(enabled);
+    setOlderError(null);
+    if (!enabled) {
+      setNotifications([]);
+      setUnreadCount(0);
+      setHasMoreOlder(false);
+    }
+  }
+
   const applyFirstPage = useCallback((page: NotificationsPageResponse) => {
     nextOlderCursorRef.current = page.nextCursor;
     setNotifications(page.notifications);
@@ -85,20 +97,12 @@ export function useNotificationPages(
   }, []);
 
   useEffect(() => {
+    nextOlderCursorRef.current = null;
     if (!enabled) {
-      setNotifications([]);
-      setUnreadCount(0);
-      setLoadingInitial(false);
-      setHasMoreOlder(false);
-      setOlderError(null);
-      nextOlderCursorRef.current = null;
       return;
     }
 
     const abort = new AbortController();
-    setLoadingInitial(true);
-    setOlderError(null);
-    nextOlderCursorRef.current = null;
 
     void fetchNotificationsPage({}, abort.signal)
       .then((page) => {

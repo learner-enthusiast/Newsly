@@ -12,17 +12,18 @@ import { NoiseToSignal } from "@/components/about/NoiseToSignal";
 import { ProblemSection } from "@/components/about/ProblemSection";
 import { StoryFlowSection } from "@/components/about/StoryFlowSection";
 import { VectorSection } from "@/components/about/VectorSection";
+import { pageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 
-const title = "How Newsly works — Newsly";
+const title = "How Newsly works";
 const description =
   "How Newsly turns search, scraped sources, and session research into briefings, chat answers, and stories you own — with the sources still attached.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title,
   description,
-  openGraph: { title, description, type: "website" },
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

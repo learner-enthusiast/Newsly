@@ -2,7 +2,7 @@ import { serpEngines } from "@/SERP/index";
 import { buildNewsSearchExecutionPlans, serpResultsPerEngine } from "@/services/news/newsSearchPlanning";
 import { normalizeSerpArticles, slimSerpPayloadForNormalize, filterArticlesNearRequestDate, excludeTradingRecommendationArticles, mergeSerpPayloads } from "@/services/news/normalizeArticles";
 
-async function funnel(label: string, cfg: any) {
+async function funnel(label: string, cfg: Parameters<typeof buildNewsSearchExecutionPlans>[0]) {
   const plans = buildNewsSearchExecutionPlans(cfg);
   let gn: unknown = {}, gs: unknown = {};
   const num = serpResultsPerEngine(cfg.storyCount);
@@ -12,7 +12,10 @@ async function funnel(label: string, cfg: any) {
       serpEngines.searchGoogleNews.fn({ ...p.googleNewsParams, num } as never),
       serpEngines.searchGoogle.fn({ ...p.googleSearchParams, num } as never),
     ]);
-    const cnt = (x: any, k: string) => (Array.isArray(x?.[k]) ? x[k].length : 0);
+    const cnt = (x: unknown, k: string) => {
+      const rows = (x as Record<string, unknown> | null | undefined)?.[k];
+      return Array.isArray(rows) ? rows.length : 0;
+    };
     console.log(`  raw google_news news_results=${cnt(a, "news_results")}  google nws news_results=${cnt(b, "news_results")} organic=${cnt(b, "organic_results")}`);
     gn = mergeSerpPayloads(gn, a); gs = mergeSerpPayloads(gs, b);
   }

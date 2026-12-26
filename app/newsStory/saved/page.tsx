@@ -1,10 +1,11 @@
 import { NewsStoriesListView } from "@/components/news/results/NewsStoriesListView";
+import { privatePageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "My stories — Newsly",
-  description: "Stories you created from chat—drafts and published.",
-};
+export const metadata: Metadata = privatePageMetadata(
+  "My stories",
+  "Stories you created from chat—drafts and published.",
+);
 
 type SavedStoriesPageProps = {
   searchParams: Promise<{ page?: string }>;

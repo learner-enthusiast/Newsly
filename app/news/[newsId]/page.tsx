@@ -43,11 +43,14 @@ export default function NewsResultPage() {
   const [rerunBusy, setRerunBusy] = useState(false);
   const [rerunStartedAtMs, setRerunStartedAtMs] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (data?.newsRequest.isRerunning === false) {
+  const isRerunning = data?.newsRequest.isRerunning;
+  const [prevIsRerunning, setPrevIsRerunning] = useState(isRerunning);
+  if (prevIsRerunning !== isRerunning) {
+    setPrevIsRerunning(isRerunning);
+    if (isRerunning === false) {
       setRerunStartedAtMs(null);
     }
-  }, [data?.newsRequest.isRerunning]);
+  }
   const [retryError, setRetryError] = useState<string | null>(null);
   const [deepDiveStoryId, setDeepDiveStoryId] = useState<string | null>(null);
   const [votingStoryId, setVotingStoryId] = useState<string | null>(null);

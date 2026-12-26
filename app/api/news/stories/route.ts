@@ -31,17 +31,15 @@ export async function GET(request: Request) {
     );
   }
 
-  const viewer = await getAuthenticatedUser();
-
   try {
+    const viewer = await getAuthenticatedUser();
     const result = await listPublicNewsStories({
       ...parsed.data,
       viewerUserId: viewer?.id ?? null,
     });
     return NextResponse.json(result);
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to load stories";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[api/news/stories] load failed", error);
+    return NextResponse.json({ error: "Failed to load stories" }, { status: 500 });
   }
 }

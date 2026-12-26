@@ -57,7 +57,7 @@ describe("buildNewsSearchExecutionPlans", () => {
     assert.equal(plan!.googleNewsParams.gl, "in");
   });
 
-  it("uses lat, lon, and radius on Google Search (nws) only when coords exist", () => {
+  it("uses lat and lon, without a radius, on Google Search (nws) only when coords exist", () => {
     const config = normalizeNewsGenerationRequest({
       date: "2026-09-26",
       scope: "local",
@@ -68,7 +68,7 @@ describe("buildNewsSearchExecutionPlans", () => {
     const [plan] = buildNewsSearchExecutionPlans(config);
     assert.equal(plan!.googleSearchParams.lat, 17.385);
     assert.equal(plan!.googleSearchParams.lon, 78.4867);
-    assert.equal(plan!.googleSearchParams.radius, 20_000);
+    assert.equal(plan!.googleSearchParams.radius, undefined);
     assert.equal(plan!.googleSearchParams.location, undefined);
     assert.equal(plan!.googleNewsParams.lat, undefined);
     assert.equal(plan!.googleNewsParams.lon, undefined);
@@ -81,7 +81,8 @@ describe("budget helpers", () => {
   it("scales candidate and scrape budgets with storyCount", () => {
     assert.equal(articleCandidateBudget(3), 21);
     assert.equal(articleCandidateBudget(10), 48);
-    assert.equal(maxArticlesToScrape(3), 6);
+    assert.equal(maxArticlesToScrape(3), 10);
+    assert.equal(maxArticlesToScrape(5), 15);
     assert.equal(serpResultsPerEngine(5), 15);
   });
 });

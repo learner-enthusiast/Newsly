@@ -1,10 +1,6 @@
 "use client";
 
 import { NewsStoryDetailView } from "@/components/news/results/NewsStoryDetailView";
-import {
-  NEWS_STORY_LOADING_MESSAGES,
-  ShimmerLoadingStatus,
-} from "@/components/ui/shimmer-loading-status";
 import type { StoryVoteState } from "@/components/news/StoryVoteControls";
 import { useNewsStoryPolling } from "@/hooks/useNewsStoryPolling";
 import type { NewsStoryPagePayload } from "@/services/news/newsRequestTypes";
@@ -16,23 +12,29 @@ import {
 } from "@/services/news/storyVoteLogic";
 import { CREATE_SCRIPT_QUERY_PARAM } from "@/services/videoScript/videoScriptTypes";
 import { useAuth, useClerk } from "@clerk/nextjs";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 const storyPageMainClassName =
   "min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-background";
 
-export default function NewsStoryPage() {
-  const params = useParams<{ storyId: string }>();
-  const storyId =
-    typeof params.storyId === "string"
-      ? params.storyId
-      : Array.isArray(params.storyId)
-        ? params.storyId[0]
-        : undefined;
+type NewsStoryPageClientProps = {
+  storyId: string;
+  /** Rendered on the server; votes and saved state arrive with the first poll. */
+  initialData: NewsStoryPagePayload;
+  /** Session state seen by the server, used until Clerk loads in the browser. */
+  initialSignedIn: boolean;
+};
+
+export function NewsStoryPageClient({
+  storyId,
+  initialData,
+  initialSignedIn,
+}: NewsStoryPageClientProps) {
   const router = useRouter();
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn: clerkSignedIn, isLoaded } = useAuth();
+  const isSignedIn = isLoaded ? clerkSignedIn : initialSignedIn;
   const clerk = useClerk();
   const searchParams = useSearchParams();
   // Captured once: the intent survives the loading state and sign-in round trip.
@@ -58,12 +60,10 @@ export default function NewsStoryPage() {
   const {
     data,
     setData,
-    error: loadError,
+    error,
     pollWarning,
-    isLoading,
-  } = useNewsStoryPolling(storyId && isLoaded ? storyId : undefined);
+  } = useNewsStoryPolling(isLoaded ? storyId : undefined, initialData);
 
-  const error = loadError;
   const [deepDiveStoryId, setDeepDiveStoryId] = useState<string | null>(null);
   const [votingStoryId, setVotingStoryId] = useState<string | null>(null);
   const [savingStoryId, setSavingStoryId] = useState<string | null>(null);
@@ -367,26 +367,6 @@ export default function NewsStoryPage() {
     },
     [isSignedIn],
   );
-
-  if (!storyId) {
-    return (
-      <main className={storyPageMainClassName}>
-        <p className="px-4 py-8 text-sm text-destructive">Invalid story link.</p>
-      </main>
-    );
-  }
-
-  if (isLoading || !isLoaded) {
-    return (
-      <main className={storyPageMainClassName}>
-        <ShimmerLoadingStatus
-          messages={NEWS_STORY_LOADING_MESSAGES}
-          statusLabel="Loading story"
-          className="min-h-[40vh]"
-        />
-      </main>
-    );
-  }
 
   if (error || !data) {
     return (

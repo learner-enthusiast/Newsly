@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getAuthenticatedUser, requireAuthenticatedUser } from "@/lib/auth";
 import {
   getNewsStoryPageResult,
@@ -14,18 +15,20 @@ type RouteContext = {
 
 export async function GET(_request: Request, context: RouteContext) {
   const { storyId } = await context.params;
-  const viewer = await getAuthenticatedUser();
+  if (!z.uuid().safeParse(storyId).success) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
 
   try {
+    const viewer = await getAuthenticatedUser();
     const result = await getNewsStoryPageResult(storyId, viewer?.id ?? null);
     if (!result) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     return NextResponse.json(result);
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to load story";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[api/news/stories/:id] load failed", error);
+    return NextResponse.json({ error: "Failed to load story" }, { status: 500 });
   }
 }
 

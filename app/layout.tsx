@@ -14,14 +14,13 @@ import {
   fontMono,
   fontSans,
 } from "@/lib/fonts";
+import { appBaseUrl } from "@/lib/api/v1/baseUrl";
+import { rootMetadata } from "@/lib/seo/metadata";
 import { cn } from "@/lib/utils";
 import { SyncLocalUser } from "./sync-local-user";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Newsly",
-  description: "Generate and explore daily news briefings.",
-};
+export const metadata: Metadata = rootMetadata(appBaseUrl());
 
 export default function RootLayout({
   children,

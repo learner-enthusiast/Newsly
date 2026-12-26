@@ -1,12 +1,14 @@
 import { ApiDocsIntro } from "@/components/docs/ApiDocsIntro";
 import { ApiReference } from "@/components/docs/ApiReference";
+import { pageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "API reference · Newsly",
+export const metadata: Metadata = pageMetadata({
+  title: "API reference",
   description:
     "Newsly REST API (Pro): news briefings, stock research, instrument search and newsletters.",
-};
+  path: "/docs/api",
+});
 
 export default function ApiDocsPage() {
   return (

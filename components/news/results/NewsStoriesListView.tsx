@@ -2,7 +2,7 @@
 
 import { NewsStoryCard } from "@/components/news/results/NewsStoryCard";
 import { NewsStorySignInBanner } from "@/components/news/results/NewsStorySignInBanner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   NEWS_STORIES_LOADING_MESSAGES,
   ShimmerLoadingStatus,
@@ -31,17 +31,26 @@ type NewsStoriesFeed = "community" | "saved" | "bookmarks";
 type NewsStoriesListViewProps = {
   initialPage?: number;
   feed?: NewsStoriesFeed;
+  /** Community feed: first page rendered on the server, without votes or saves. */
+  initialData?: NewsStoriesListPayload;
+  /** Session state seen by the server, used until Clerk loads in the browser. */
+  initialSignedIn?: boolean;
 };
 
 export function NewsStoriesListView({
   initialPage = 1,
   feed = "community",
+  initialData,
+  initialSignedIn = false,
 }: NewsStoriesListViewProps) {
   const router = useRouter();
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn: clerkSignedIn, isLoaded } = useAuth();
+  const isSignedIn = isLoaded ? clerkSignedIn : initialSignedIn;
   const [page, setPage] = useState(initialPage);
-  const [data, setData] = useState<NewsStoriesListPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<NewsStoriesListPayload | null>(
+    initialData ?? null,
+  );
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
   const [deepDiveStoryId, setDeepDiveStoryId] = useState<string | null>(null);
   const [votingStoryId, setVotingStoryId] = useState<string | null>(null);
@@ -52,7 +61,9 @@ export function NewsStoriesListView({
   const isSavedFeed = feed === "saved";
   const isBookmarksFeed = feed === "bookmarks";
   const requiresSignIn = isLoaded && (isSavedFeed || isBookmarksFeed) && !isSignedIn;
-  const canFetchStories = isLoaded && !requiresSignIn;
+  // Guests already have everything in `initialData`; members refetch for votes and saves.
+  const canFetchStories =
+    isLoaded && !requiresSignIn && !(initialData && !isSignedIn);
   const listApiPath = isSavedFeed
     ? `/api/news/stories/saved?page=${page}&limit=${DEFAULT_LIMIT}`
     : isBookmarksFeed
@@ -67,7 +78,7 @@ export function NewsStoriesListView({
     let cancelled = false;
 
     void (async () => {
-      setLoading(true);
+      setLoading(!initialData);
       setError(null);
       try {
         const response = await fetch(listApiPath, { cache: "no-store" });
@@ -81,7 +92,7 @@ export function NewsStoriesListView({
           setData(payload);
         }
       } catch (loadError) {
-        if (!cancelled) {
+        if (!cancelled && !initialData) {
           setData(null);
           setError(
             loadError instanceof Error
@@ -99,7 +110,7 @@ export function NewsStoriesListView({
     return () => {
       cancelled = true;
     };
-  }, [page, canFetchStories, listApiPath]);
+  }, [page, canFetchStories, listApiPath, initialData]);
 
   async function onDeepDive(storyId: string) {
     if (!isSignedIn) {
@@ -317,7 +328,7 @@ export function NewsStoriesListView({
     [isSignedIn, isSavedFeed, isBookmarksFeed],
   );
 
-  if (!isLoaded) {
+  if (!isLoaded && !initialData) {
     return (
       <ShimmerLoadingStatus
         messages={NEWS_STORIES_LOADING_MESSAGES}
@@ -455,6 +466,29 @@ export function NewsStoriesListView({
             <p className="text-sm text-muted-foreground">
               Page {data.page} of {data.totalPages} · {data.total} stories
             </p>
+            {initialData ? (
+              // Real links, so crawlers can reach every page of the feed.
+              <div className="flex gap-2">
+                {data.page > 1 ? (
+                  <Link
+                    href={data.page === 2 ? "/newsStory" : `/newsStory?page=${data.page - 1}`}
+                    rel="prev"
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    Previous
+                  </Link>
+                ) : null}
+                {data.page < data.totalPages ? (
+                  <Link
+                    href={`/newsStory?page=${data.page + 1}`}
+                    rel="next"
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    Next
+                  </Link>
+                ) : null}
+              </div>
+            ) : (
             <div className="flex gap-2">
               <Button
                 type="button"
@@ -479,6 +513,7 @@ export function NewsStoriesListView({
                 Next
               </Button>
             </div>
+            )}
           </nav>
         ) : null}
       </div>

@@ -7,6 +7,9 @@ import {
 import type { NewsStoryPagePayload } from "@/services/news/newsRequestTypes";
 import { useCallback, useEffect, useState } from "react";
 
+/** The story was deleted or is no longer visible: polling again cannot help. */
+class StoryUnavailableError extends Error {}
+
 async function fetchNewsStoryPage(
   storyId: string,
   signal?: AbortSignal,
@@ -20,6 +23,9 @@ async function fetchNewsStoryPage(
     error?: string;
   };
 
+  if (response.status === 404) {
+    throw new StoryUnavailableError("This story is no longer available.");
+  }
   if (!response.ok) {
     throw new Error(payload.error ?? "Failed to load story");
   }
@@ -27,8 +33,11 @@ async function fetchNewsStoryPage(
   return payload;
 }
 
-export function useNewsStoryPolling(storyId: string | undefined) {
-  const [data, setData] = useState<NewsStoryPagePayload | null>(null);
+export function useNewsStoryPolling(
+  storyId: string | undefined,
+  initialData: NewsStoryPagePayload | null = null,
+) {
+  const [data, setData] = useState<NewsStoryPagePayload | null>(initialData);
   const [error, setError] = useState<string | null>(null);
   const [pollWarning, setPollWarning] = useState<string | null>(null);
 
@@ -78,6 +87,10 @@ export function useNewsStoryPolling(storyId: string | undefined) {
           pollError instanceof DOMException &&
           pollError.name === "AbortError"
         ) {
+          return;
+        }
+        if (pollError instanceof StoryUnavailableError) {
+          setError(pollError.message);
           return;
         }
         setPollWarning("Connection issue — still checking your story…");

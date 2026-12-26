@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
 
 const databaseUrl = process.env.DATABASE_URL ?? process.env.DB_URL;
 
@@ -8,7 +8,7 @@ export default defineConfig({
   migrations: {
     path: "db/schema/migrations",
   },
-  datasource: {
-    url: databaseUrl ?? env("DATABASE_URL"),
-  },
+  // `prisma generate` (postinstall) needs no database, so a fresh clone can install
+  // before `.env` exists. Migrate commands still fail clearly without a URL.
+  ...(databaseUrl ? { datasource: { url: databaseUrl } } : {}),
 });

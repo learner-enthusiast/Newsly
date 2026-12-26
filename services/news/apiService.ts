@@ -528,9 +528,12 @@ export async function getNewsStoryPageResult(
   const ownerId = bundle.story.ownerId ?? null;
 
   return {
-    newsRequest: bundle.newsRequest
-      ? serializeNewsRequest(bundle.newsRequest)
-      : null,
+    // Holds the requester's id, location and search text. Guests are not shown it,
+    // and their payload is also rendered into indexable HTML.
+    newsRequest:
+      bundle.newsRequest && viewerUserId
+        ? serializeNewsRequest(bundle.newsRequest)
+        : null,
     story,
     canViewFullBriefing: bundle.newsRequest
       ? viewerUserId === bundle.newsRequest.userId

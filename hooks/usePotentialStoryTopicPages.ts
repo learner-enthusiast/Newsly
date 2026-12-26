@@ -59,13 +59,22 @@ export function usePotentialStoryTopicPages(
   agentSuccessKey: string | null,
 ): UsePotentialStoryTopicPagesResult {
   const [topics, setTopics] = useState<SerializedPotentialStoryTopic[]>([]);
-  const [isLoadingInitial, setIsLoadingInitial] = useState(false);
+  const [isLoadingInitial, setIsLoadingInitial] = useState(Boolean(agentSuccessKey));
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const nextOffsetRef = useRef<number | null>(null);
   const loadMoreInFlightRef = useRef(false);
-  const sessionKeyRef = useRef(`${chatSessionId}:${agentSuccessKey ?? ""}`);
+
+  const sessionKey = `${chatSessionId}:${agentSuccessKey ?? ""}`;
+  const [prevSessionKey, setPrevSessionKey] = useState(sessionKey);
+  if (prevSessionKey !== sessionKey) {
+    setPrevSessionKey(sessionKey);
+    setTopics([]);
+    setHasMore(false);
+    setLoadMoreError(null);
+    setIsLoadingInitial(Boolean(agentSuccessKey));
+  }
 
   const applyFirstPage = useCallback((page: PotentialStoryTopicsPageResponse) => {
     nextOffsetRef.current = page.nextOffset;
@@ -77,24 +86,12 @@ export function usePotentialStoryTopicPages(
   }, []);
 
   useEffect(() => {
-    const sessionKey = `${chatSessionId}:${agentSuccessKey ?? ""}`;
-    if (sessionKeyRef.current !== sessionKey) {
-      sessionKeyRef.current = sessionKey;
-      setTopics([]);
-      setHasMore(false);
-      setLoadMoreError(null);
-      nextOffsetRef.current = null;
-    }
-
+    nextOffsetRef.current = null;
     if (!agentSuccessKey) {
-      setIsLoadingInitial(false);
       return;
     }
 
     let cancelled = false;
-    setIsLoadingInitial(true);
-    setLoadMoreError(null);
-    nextOffsetRef.current = null;
 
     const timer = window.setTimeout(() => {
       void fetchTopicsPage(chatSessionId, 0)

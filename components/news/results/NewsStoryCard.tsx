@@ -46,6 +46,8 @@ type NewsStoryCardProps = {
   linkBehavior?: "title" | "card";
   /** Story detail page: owner publish/edit/back-to-chat controls on the card. */
   ownerDetailMode?: boolean;
+  /** Story detail page: the title is the page heading (`h1`). */
+  isPageHeading?: boolean;
   onPublish?: () => void;
   onUnpublish?: () => void;
   publishBusy?: boolean;
@@ -89,6 +91,7 @@ export function NewsStoryCard({
   onSaveToggle,
   linkBehavior = "title",
   ownerDetailMode = false,
+  isPageHeading = false,
   onPublish,
   onUnpublish,
   publishBusy = false,
@@ -125,6 +128,8 @@ export function NewsStoryCard({
     : null;
   const useBackToChat = isOwnerDraft && Boolean(backToChatHref);
   const isUserCreatedOwner = story.isUserCreated && story.canEdit;
+
+  const TitleTag = isPageHeading ? "h1" : "h2";
 
   let categoryMarker: ReactNode = null;
 
@@ -208,9 +213,9 @@ export function NewsStoryCard({
               /* eslint-disable-next-line @next/next/no-img-element -- publisher URLs */
               <img
                 src={storyImageUrl}
-                alt=""
+                alt={isPageHeading ? story.title : ""}
                 className="size-full object-cover"
-                loading="lazy"
+                loading={isPageHeading ? "eager" : "lazy"}
                 decoding="async"
                 onError={() => setFailedImageUrl(storyImageUrl)}
               />
@@ -235,9 +240,9 @@ export function NewsStoryCard({
               ) : null}
             </div>
 
-            <h2 className="font-display mt-2 text-xl leading-snug font-semibold text-balance">
+            <TitleTag className="font-display mt-2 text-xl leading-snug font-semibold text-balance">
               {titleNode}
-            </h2>
+            </TitleTag>
 
             {description ? (
               <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
@@ -246,7 +251,8 @@ export function NewsStoryCard({
             ) : null}
 
             {publishedMeta || primarySourceTitle ? (
-              <p className="mt-2 text-xs text-muted-foreground">
+              // Relative time: the server and browser clocks and locales can differ.
+              <p className="mt-2 text-xs text-muted-foreground" suppressHydrationWarning>
                 {publishedMeta}
                 {publishedMeta && primarySourceTitle ? " · " : null}
                 {primarySourceTitle && !publishedMeta

@@ -3,7 +3,7 @@ import { requireProSubscriber } from "@/lib/requireProSubscriber";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Stock research history — Newsly",
+  title: "Stock research history",
   description: "All your stock research reports.",
 };
 

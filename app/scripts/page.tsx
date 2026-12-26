@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "My video scripts — Newsly",
+  title: "My video scripts",
   description: "Video scripts you created from news stories.",
 };
 

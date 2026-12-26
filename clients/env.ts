@@ -247,6 +247,16 @@ export function validateEnvironment(): Env {
   requireEnv("SERPAPI_API_KEY");
   requireEnv("FIRECRAWL_API_KEY");
 
+  if (
+    process.env.NODE_ENV === "production" &&
+    !readRaw("APP_URL") &&
+    !readRaw("NEXT_PUBLIC_APP_URL")
+  ) {
+    console.warn(
+      `${LOG_PREFIX} APP_URL is not set; canonical URLs, share tags, robots.txt and sitemap.xml will point to http://localhost:3000`,
+    );
+  }
+
   const inngestEventKey = optionalOptional("INNGEST_EVENT_KEY");
   const inngestIsDev = parseInngestDev();
   warnInngestDevInProduction(inngestIsDev);

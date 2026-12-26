@@ -603,6 +603,16 @@ export async function listPublishedNewsStoriesPaginated(input: {
   };
 }
 
+/** Newest public stories, ids and dates only (for `app/sitemap.ts`). */
+export async function listPublicStoriesForSitemap(limit: number) {
+  return prisma.newsStory.findMany({
+    where: publicNewsStoryWhere,
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: { id: true, createdAt: true },
+  });
+}
+
 /**
  * Public stories ranked by votes. `since` filters on when the story was generated
  * (not the source article's date); omit it for all-time. `excludeIds` skips rows

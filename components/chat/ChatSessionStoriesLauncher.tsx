@@ -35,25 +35,34 @@ export function ChatSessionStoriesLauncher({
   const [loadingList, setLoadingList] = useState(false);
   const [stories, setStories] = useState<ChatSessionStoryListItem[]>([]);
 
-  const loadCount = useCallback(async () => {
-    try {
-      const response = await fetch(
-        `/api/chat/${chatSessionId}/stories/count`,
-        { cache: "no-store" },
-      );
-      if (!response.ok) {
-        return;
-      }
-      const payload = (await response.json()) as { count?: number };
-      setCount(typeof payload.count === "number" ? payload.count : 0);
-    } catch {
-      setCount(0);
-    }
-  }, [chatSessionId]);
-
   useEffect(() => {
+    let cancelled = false;
+
+    async function loadCount() {
+      let next = 0;
+      try {
+        const response = await fetch(
+          `/api/chat/${chatSessionId}/stories/count`,
+          { cache: "no-store" },
+        );
+        if (!response.ok) {
+          return;
+        }
+        const payload = (await response.json()) as { count?: number };
+        next = typeof payload.count === "number" ? payload.count : 0;
+      } catch {
+        next = 0;
+      }
+      if (!cancelled) {
+        setCount(next);
+      }
+    }
+
     void loadCount();
-  }, [loadCount, refreshKey]);
+    return () => {
+      cancelled = true;
+    };
+  }, [chatSessionId, refreshKey]);
 
   async function openDialog() {
     setOpen(true);

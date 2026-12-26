@@ -18,7 +18,6 @@ function shouldUsePrettyPrint() {
 }
 
 function buildPrettyStream() {
-  // eslint-disable-next-line import/no-extraneous-dependencies, global-require
   const pinoPretty = require("pino-pretty");
   return pinoPretty({
     colorize: true,
