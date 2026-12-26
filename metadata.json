@@ -1,0 +1,33 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MASFBJNM90KCFEN4X1TZ2919",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/ci.yml",
+    "README.md",
+    "app/api/v1/api.integration.test.mts",
+    "clients/env.ts",
+    "clients/inngestClient.ts",
+    "lib/email/resendClient.ts",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 62,
+    "cache_creation_tokens": 103576,
+    "cache_read_tokens": 6952458,
+    "output_tokens": 28981,
+    "api_call_count": 24
+  }
+}

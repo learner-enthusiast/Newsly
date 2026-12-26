@@ -1,0 +1,55 @@
+added .env.prod
+
+---
+
+how can the agents be made better and efficient and faster without detoriating quality
+
+---
+
+shoudl i host this in cloudflare free or vercel free version
+
+---
+
+<task-notification>
+<task-id>brvvabh0i</task-id>
+<tool-use-id>toolu_0195sfXr4FC11KgqswpLCsbf</tool-use-id>
+<output-file>/tmp/claude-1000/-home-arnab-smnta-ssd2-codeV2-Newsly/c409380a-7c41-46dc-a8bc-c2799273a284/tasks/brvvabh0i.output</output-file>
+<status>completed</status>
+<summary>Background command "Check env key names, Inngest client, and patched versions" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+where to host tell me
+
+---
+
+<task-notification>
+<task-id>b1dtfulmb</task-id>
+<tool-use-id>toolu_01XJY9wf2FnKUAjZtxqPsAf2</tool-use-id>
+<output-file>/tmp/claude-1000/-home-arnab-smnta-ssd2-codeV2-Newsly/c409380a-7c41-46dc-a8bc-c2799273a284/tasks/b1dtfulmb.output</output-file>
+<status>completed</status>
+<summary>Background command "Run types, lint, and all unit suites in parallel" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bg9lqgv45</task-id>
+<tool-use-id>toolu_016iyYRWnMUrErXnu6RoxBAA</tool-use-id>
+<output-file>/tmp/claude-1000/-home-arnab-smnta-ssd2-codeV2-Newsly/c409380a-7c41-46dc-a8bc-c2799273a284/tasks/bg9lqgv45.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the typecheck by itself" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+what about oracle always free tier taht comes with 12gb ram
+
+---
+
+any aws free solution
+
+---
+
+how much code work is done

@@ -1,0 +1,70 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MASFBJNM90KCFEN4X1TZ2919",
+  "session_id": "c409380a-7c41-46dc-a8bc-c2799273a284",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-26T15:26:25.788039726Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/ci.yml",
+    "README.md",
+    "app/api/v1/api.integration.test.mts",
+    "clients/env.ts",
+    "clients/inngestClient.ts",
+    "lib/email/resendClient.ts",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-6",
+  "turn_id": "f42d4a14f66b",
+  "checkpoint_transcript_start": 311,
+  "transcript_lines_at_start": 311,
+  "compact_transcript_start": 10,
+  "token_usage": {
+    "input_tokens": 62,
+    "cache_creation_tokens": 103576,
+    "cache_read_tokens": 6952458,
+    "output_tokens": 28981,
+    "api_call_count": 24
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-12-26T15:26:25.536213167Z",
+    "agent_lines": 0,
+    "agent_removed": 0,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 1019,
+    "total_committed": 0,
+    "total_lines_changed": 1019,
+    "agent_percentage": 0,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 812,
+      "user_lines_removed": 1019,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0,
+      "user_added_per_file": {
+        ".github/workflows/ci.yml": 81,
+        "README.md": 15,
+        "app/api/v1/api.integration.test.mts": 22,
+        "clients/env.ts": 16,
+        "clients/inngestClient.ts": 3,
+        "lib/email/resendClient.ts": 4,
+        "package.json": 11,
+        "pnpm-lock.yaml": 660
+      },
+      "user_removed_per_file": {
+        "README.md": 3,
+        "clients/inngestClient.ts": 2,
+        "lib/email/resendClient.ts": 3,
+        "package.json": 14,
+        "pnpm-lock.yaml": 997
+      }
+    }
+  ]
+}
