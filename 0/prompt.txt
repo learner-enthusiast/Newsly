@@ -1,0 +1,9 @@
+install it and make it production ready code with Proper SEO
+
+---
+
+are all the modules used properly or is tehre room for improvement
+
+---
+
+and modify the env.prod to use prod like env for inngest replace teh keys keep the value empty
