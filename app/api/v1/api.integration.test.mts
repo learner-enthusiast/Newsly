@@ -173,12 +173,31 @@ let alice: Awaited<ReturnType<typeof createUser>>;
 let bob: Awaited<ReturnType<typeof createUser>>;
 let aliceKey: { token: string; id: string };
 let bobKey: { token: string; id: string };
+/** A synced dev database already has this row; a fresh one (CI) does not. */
+let createdInstrument = false;
 
 before(async () => {
   alice = await createUser("alice");
   bob = await createUser("bob");
   aliceKey = await createKey(alice.id);
   bobKey = await createKey(bob.id);
+  const { count } = await prisma.instrument.createMany({
+    data: [
+      {
+        instrumentKey: RELIANCE,
+        segment: "NSE_EQ",
+        exchange: "NSE",
+        instrumentType: "EQ",
+        tradingSymbol: "RELIANCE",
+        name: "RELIANCE INDUSTRIES LTD",
+        exchangeToken: "2885",
+        isin: "INE002A01018",
+        raw: {},
+      },
+    ],
+    skipDuplicates: true,
+  });
+  createdInstrument = count > 0;
 });
 
 afterAll(async () => {
@@ -187,6 +206,9 @@ afterAll(async () => {
   await prisma.apiRateLimitWindow.deleteMany({ where: { bucket: { in: keyIds.map((id) => `key:${id}`) } } });
   await prisma.apiRateLimitWindow.deleteMany({ where: { bucket: { startsWith: "test:" } } });
   await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+  if (createdInstrument) {
+    await prisma.instrument.delete({ where: { instrumentKey: RELIANCE } });
+  }
   await prisma.$disconnect();
 });
 

@@ -122,6 +122,21 @@ function warnInngestDevInProduction(isDev: boolean | undefined) {
   );
 }
 
+/** Cloud mode without both keys: events are not sent and Inngest cannot call the app. */
+function warnInngestCloudKeys(isDev: boolean | undefined) {
+  if (process.env.NODE_ENV !== "production" || isDev) {
+    return;
+  }
+  const missing = ["INNGEST_EVENT_KEY", "INNGEST_SIGNING_KEY"].filter(
+    (name) => !readRaw(name),
+  );
+  if (missing.length > 0) {
+    console.warn(
+      `${LOG_PREFIX} Inngest Cloud mode is missing ${missing.join(" and ")}; briefings, chat research, reports and newsletters will not run`,
+    );
+  }
+}
+
 function warnPhotoUploadConfig(cloudinary: {
   cloudName?: string;
   apiKey?: string;
@@ -260,6 +275,7 @@ export function validateEnvironment(): Env {
   const inngestEventKey = optionalOptional("INNGEST_EVENT_KEY");
   const inngestIsDev = parseInngestDev();
   warnInngestDevInProduction(inngestIsDev);
+  warnInngestCloudKeys(inngestIsDev);
 
   const cloudinary = {
     cloudName: readRaw("CLOUDINARY_CLOUD_NAME"),

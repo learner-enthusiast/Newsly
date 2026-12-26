@@ -14,8 +14,9 @@ export type InngestClientOptions = z.input<typeof inngestClientOptionsSchema> &
 
 export function createInngestClient(options: InngestClientOptions = {}) {
   const parsed = inngestClientOptionsSchema.parse({
-    id: options.id ?? process.env.INNGEST_APP_ID,
-    eventKey: options.eventKey ?? process.env.INNGEST_EVENT_KEY,
+    // `||`: a key left blank in the env file counts as unset.
+    id: options.id ?? (process.env.INNGEST_APP_ID?.trim() || undefined),
+    eventKey: options.eventKey ?? (process.env.INNGEST_EVENT_KEY?.trim() || undefined),
     isDev: options.isDev,
   });
 

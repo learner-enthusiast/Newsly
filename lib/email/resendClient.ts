@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { appBaseUrl } from "@/lib/api/v1/baseUrl";
 
 let client: Resend | null = null;
 
@@ -20,9 +21,9 @@ export function getEmailFromAddress(): string {
 }
 
 export function getAppUrl(): string {
-  const url = process.env.APP_URL?.trim() ?? process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (!url) {
+  if (!process.env.APP_URL?.trim() && !process.env.NEXT_PUBLIC_APP_URL?.trim()) {
     throw new Error("APP_URL is not configured");
   }
-  return url.replace(/\/$/, "");
+  // Adds the scheme when missing: "example.com/…" is a broken link in an email.
+  return appBaseUrl();
 }

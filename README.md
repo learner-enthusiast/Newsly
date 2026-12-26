@@ -1731,9 +1731,10 @@ Values are never committed. Required variables cause a startup error when missin
 | `DETERMINER_MODEL`, `GUARDRAIL_MODEL`, `CHAT_MODEL`, `QUERY_ENHANCER_MODEL`, `NEWS_NEW_CHAT_MODEL`, `NEWS_SYNTHESIZER_MODEL` (default `gpt-5.4-mini`), `RESEARCH_ARTICLE_SELECTOR_MODEL`, `NEWS_CONTENT_CLEANER_MODEL`, `GAI_OVERVIEW_SEARCH_MODEL`, `YOUTUBE_VIDEO_AGENT_MODEL`, `YOUTUBE_TRANSCRIPT_AGENT_MODEL`, `YOUTUBE_TRANSCRIPT_SYNTHESIZE_MODEL`, `RESEARCH_SOURCE_DESCRIPTION_MODEL`, `CHAT_MESSAGE_SUMMARIZER_VECTOR_MODEL`, `CHAT_SESSION_TITLE_MODEL`, `CHAT_STORY_RESEARCH_GAP_MODEL`, `CHAT_STORY_SIMILARITY_QUERY_MODEL`, `RELEVANCE_AGENT_MODEL`, `QUICK_ACTION_AGENT_MODEL`, `TRY_THESE_QUESTIONS_MODEL` | No | Per-agent model overrides |
 | `AI_GATEWAY_API_KEY`, `AI_MODEL` | No | Optional Vercel AI SDK gateway path in `AIClient` |
 | `SERPAPI_TIMEOUT_MS` | No | Serp client timeout |
-| `INNGEST_DEV` | No | `1` = dev mode (used locally and in this project's production) |
+| `INNGEST_DEV` | No | `1` = dev mode (local). `0` or unset = Inngest Cloud (production) |
 | `INNGEST_APP_ID` | No | Default `my-app` |
-| `INNGEST_EVENT_KEY` | No | Needed only for Inngest Cloud |
+| `INNGEST_EVENT_KEY` | Inngest Cloud | Needed to send events |
+| `INNGEST_SIGNING_KEY` | Inngest Cloud | Lets Inngest call `/api/inngest` |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | No | Cover-photo upload (Cloudinary). Startup warns if neither Cloudinary nor S3 is set. |
 | `NEWS_STORY_PHOTO_FOLDER` | No | Cloudinary/S3 folder for story photos (default `newsly/stories`) |
 | `AWS_REGION`/`AWS_S3_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_KEY_PREFIX`, `AWS_S3_PUBLIC_URL_BASE` | No | S3 fallback when Cloudinary is not fully configured |
@@ -1888,6 +1889,16 @@ So: a single host runs Next.js as a systemd service (`newsly`), reads `.env` fro
 
 ---
 
+### Search engines and health
+
+- `APP_URL` must be the public origin (`https://…`). Canonical URLs, share tags, `/robots.txt` and `/sitemap.xml` are built from it.
+- `lib/seo` holds page metadata and JSON-LD. Public pages use `pageMetadata`; personal pages use `privatePageMetadata` or `privateSectionMetadata` (`noindex`).
+- `/newsStory` and public `/newsStory/[storyId]` pages are rendered on the server. A missing story returns 404.
+- `GET /api/health` returns 200 when Postgres answers and 503 otherwise.
+- `.github/workflows/ci.yml` runs lint, types, tests and a build. `deploy.yml` does not wait for it.
+
+---
+
 ## Security
 
 - Secrets are read server-side only (`clients/env.ts`); no provider key is ever sent to the browser. `.env` is git-ignored; `.env.example` has empty values.
@@ -1898,7 +1909,8 @@ So: a single host runs Next.js as a systemd service (`newsly`), reads `.env` fro
 - AI error messages are redacted of API-key-like tokens before surfacing.
 - Cover-photo uploads are owner-only, MIME- and size-checked (≤ 5 MB), and stored through server-side Cloudinary/S3 credentials.
 - Hosted agents (`/api/v1`) add bearer-key auth, per-key rate limits, daily pipeline quotas, idempotency keys, and signed job webhooks. Session routes under `/api` do not share that limiter.
-- Not implemented on session routes: a general rate limit, CSRF beyond framework defaults, content-security headers beyond Next defaults.
+- `next.config.ts` sends HSTS, `nosniff`, `frame-ancestors 'self'`, a referrer policy and a permissions policy on every response.
+- Not implemented on session routes: a general rate limit, CSRF beyond framework defaults, a `script-src` content-security policy.
 
 ---
 
