@@ -1,0 +1,9 @@
+pyenv shell 3.10.2
+
+---
+
+is anything left mid work
+
+---
+
+last claude session crashed

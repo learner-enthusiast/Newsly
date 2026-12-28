@@ -1,0 +1,56 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MAY0RG95BN5A9DTBHV6Q96ZX",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    ".github/workflows/ci.yml",
+    ".gitignore",
+    "Agents/chat/chatModel.ts",
+    "Agents/chat/queryEnhancerAgent.ts",
+    "Agents/chat/smallDeterminerAgent.ts",
+    "Agents/news/NewsContentCleanerAgent.ts",
+    "README.md",
+    "clients/AIClient.ts",
+    "clients/callTool.ts",
+    "components/chat/ChatConversation.tsx",
+    "components/chat/ChatLayout.tsx",
+    "components/chat/ChatResearchProgressPanel.tsx",
+    "db/schema/schema.prisma",
+    "inngest/apiMaintenance.ts",
+    "inngest/chatPipeline.ts",
+    "inngest/chatstoryPipeline.ts",
+    "inngest/newsNewchatPipeline.ts",
+    "inngest/reRunPipeline.ts",
+    "lib/judges/content.ts",
+    "lib/observability/index.ts",
+    "lib/observability/neatlogs.ts",
+    "lib/seo/metadata.ts",
+    "lib/seo/seo.test.ts",
+    "package.json",
+    "pnpm-lock.yaml",
+    "repositories/chatMessage.ts",
+    "services/chat/chatAssistantProgress.ts",
+    "services/chat/chatMessagePagination.ts",
+    "services/chat/chatMessagesPageService.ts",
+    "services/firecrawl/scrapeUrls.ts",
+    "services/news/newsBriefingStages.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 24,
+    "cache_creation_tokens": 92415,
+    "cache_read_tokens": 708580,
+    "output_tokens": 6873,
+    "api_call_count": 10
+  }
+}
