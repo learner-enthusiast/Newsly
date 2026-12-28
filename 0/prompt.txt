@@ -1,0 +1,16 @@
+1. DIRECT_URL: in Neon, open Connect, turn off Connection pooling, and copy the string. It should match DATABASE_URL, but without -pooler in the address.
+use whatever is there and keep event key blank
+
+---
+
+you just deploy i will do it
+
+---
+
+<task-notification>
+<task-id>b79ikzyqk</task-id>
+<tool-use-id>toolu_01MCzdemzSEYLfhx9NQDa6Te</tool-use-id>
+<output-file>/tmp/claude-1000/-home-arnab-smnta-ssd2-codeV2-Newsly/b189e49c-f7cb-4aee-92b7-9f2b261523ec/tasks/b79ikzyqk.output</output-file>
+<status>completed</status>
+<summary>Background command "Test the pooled and direct Neon connections with a read-only query, hiding addresses" completed (exit code 0)</summary>
+</task-notification>
