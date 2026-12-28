@@ -30,6 +30,7 @@ import {
   type AIClientOptions,
 } from "@/clients/AIClient";
 import { resolveOpenAiModelId } from "@/lib/openAiModel";
+import { partialJsonStringField } from "@/lib/partialJsonString";
 import { z } from "zod";
 import { agent } from "@/lib/observability";
 
@@ -60,6 +61,8 @@ export const chatModelParamsSchema = z.object({
 
 export type ChatModelParams = z.input<typeof chatModelParamsSchema> & {
   abortSignal?: AbortSignal;
+  /** Called with the reply so far while the model is still writing. */
+  onPartialMarkdown?: (markdown: string) => void;
 };
 
 /** Validated assistant Markdown returned to the frontend. */
@@ -156,7 +159,7 @@ async function runChatModelCore(
   params: ChatModelParams,
   generate: typeof aiClient.generate,
 ): Promise<string> {
-  const { abortSignal, ...rawParams } = params;
+  const { abortSignal, onPartialMarkdown, ...rawParams } = params;
   const parsed = chatModelParamsSchema.parse({
     ...rawParams,
     chatHistory: rawParams.chatHistory ?? [],
@@ -175,6 +178,16 @@ async function runChatModelCore(
     temperature: 0.3,
     maxOutputTokens: 8192,
     abortSignal,
+    ...(onPartialMarkdown
+      ? {
+          onPartialText: (json: string) => {
+            const markdown = partialJsonStringField(json, "markdown")?.trim();
+            if (markdown) {
+              onPartialMarkdown(markdown);
+            }
+          },
+        }
+      : {}),
   });
 
   return normalizeAssistantMarkdown(raw.markdown);

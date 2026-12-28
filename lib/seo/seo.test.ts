@@ -18,7 +18,7 @@ const story = {
 
 describe("toMetaDescription", () => {
   it("strips markdown and keeps short text whole", () => {
-    assert.equal(toMetaDescription("**RBI** [cuts](https://x.in) rates"), "RBI cuts rates");
+    assert.equal(toMetaDescription("**RBI** [cuts](https://x.in) <b>rates</b>, 3 < 4"), "RBI cuts rates, 3 < 4");
   });
 
   it("cuts long text at a word boundary within the limit", () => {

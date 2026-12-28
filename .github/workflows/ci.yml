@@ -41,8 +41,8 @@ jobs:
             run: pnpm build
           - name: Tests (news, SEO, votes, billing, usage)
             run: pnpm test:seo && pnpm test:news-generation && pnpm test:story-votes && pnpm test:billing && pnpm test:usage
-          - name: Tests (guardrails, video, Upstox)
-            run: pnpm test:guardrails && pnpm test:video-script && pnpm test:upstox
+          - name: Tests (guardrails, agents, video, Upstox)
+            run: pnpm test:guardrails && pnpm test:agents && pnpm test:video-script && pnpm test:upstox
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

@@ -16,6 +16,7 @@ import {
   isMessageResearchBlockingChat,
   shouldScheduleChatPoll,
 } from "@/components/chat/chatLayoutHelpers";
+import { hasReplyDraft } from "@/services/chat/chatAssistantProgress";
 import { listStoryIdsAwaitingChatUpdate } from "@/services/chat/chatStoryRequestMessage";
 import {
   mergeOptimisticChatMessages,
@@ -44,11 +45,14 @@ import {
 } from "react";
 
 const POLL_MS = 2000;
+/** While a reply is being written, only its text is fetched, and more often. */
+const DRAFT_POLL_MS = 700;
 
 export function ChatLayout({
   chatSessionId,
 }: Readonly<{ chatSessionId: string }>) {
   const messagePages = useChatMessagePages(chatSessionId);
+  const { refreshLatestPage } = messagePages;
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [sessions, setSessions] = useState<ChatSessionSummary[]>([]);
@@ -145,6 +149,18 @@ export function ChatLayout({
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
+    async function pollDraft() {
+      const messages = await refreshLatestPage();
+      if (cancelled) {
+        return;
+      }
+      if (hasReplyDraft(messages)) {
+        timer = setTimeout(pollDraft, DRAFT_POLL_MS);
+      } else {
+        void poll();
+      }
+    }
+
     async function poll() {
       try {
         const payload = await loadState();
@@ -153,8 +169,13 @@ export function ChatLayout({
         }
         setError(null);
         void loadSessions();
-        const refreshedMessages = await messagePages.refreshLatestPage();
-        if (shouldScheduleChatPoll(payload, refreshedMessages)) {
+        const refreshedMessages = await refreshLatestPage();
+        if (cancelled) {
+          return;
+        }
+        if (hasReplyDraft(refreshedMessages)) {
+          timer = setTimeout(pollDraft, DRAFT_POLL_MS);
+        } else if (shouldScheduleChatPoll(payload, refreshedMessages)) {
           timer = setTimeout(poll, POLL_MS);
         }
       } catch (pollError) {
@@ -177,7 +198,7 @@ export function ChatLayout({
         clearTimeout(timer);
       }
     };
-  }, [loadState, loadSessions, chatSessionId, shouldPoll, messagePages.refreshLatestPage]);
+  }, [loadState, loadSessions, chatSessionId, shouldPoll, refreshLatestPage]);
 
   useEffect(() => {
     lastMessageCountRef.current = 0;

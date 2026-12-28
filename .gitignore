@@ -52,3 +52,6 @@ next-env.d.ts
 # Local DESIGN.md picked from vendor/awesome-design-md (pnpm design-md:use)
 /design/active/DESIGN.md
 /design/active/SOURCE_BRAND.txt
+
+# Scraped pages and results from pnpm eval:agents
+/scripts/evals/.data/

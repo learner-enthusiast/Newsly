@@ -2,6 +2,10 @@ import { Output, type LanguageModel } from "ai";
 import OpenAI from "openai";
 import { neatlogsClient } from "@/clients/neatlogsClient";
 import { zodTextFormat } from "openai/helpers/zod";
+import type {
+  ResponseCreateParamsNonStreaming,
+  ResponseStreamEvent,
+} from "openai/resources/responses/responses";
 import { resolveOpenAiModelId } from "@/lib/openAiModel";
 import { priceLlmUsage } from "@/lib/observability/llmUsage";
 import {
@@ -47,6 +51,12 @@ export type AIGenerateParams<SCHEMA extends z.ZodType> = z.input<
 > & {
   output: SCHEMA;
   abortSignal?: AbortSignal;
+  /**
+   * Streams the response and reports the raw JSON text so far. The returned value is
+   * the same as without it. Starts again from empty text if the call is retried.
+   * OpenAI only; ignored by the Vercel AI fallback.
+   */
+  onPartialText?: (text: string) => void;
 };
 
 function formatExtraContext(context: unknown): string | undefined {
@@ -285,6 +295,31 @@ function extractOpenAiStructuredOutput<SCHEMA extends z.ZodType>(
   return null;
 }
 
+/** Read a streamed response to its end and return the final response object. */
+async function readOpenAiStream(
+  stream: AsyncIterable<ResponseStreamEvent>,
+  onPartialText: (text: string) => void,
+): Promise<OpenAiParsedResponse> {
+  let text = "";
+  let final: OpenAiParsedResponse | undefined;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      text += event.delta;
+      onPartialText(text);
+    } else if (event.type === "response.completed" || event.type === "response.incomplete") {
+      final = event.response as OpenAiParsedResponse;
+    } else if (event.type === "response.failed") {
+      throw new Error(event.response.error?.message ?? "OpenAI response failed");
+    } else if (event.type === "error") {
+      throw new Error(event.message);
+    }
+  }
+  if (!final) {
+    throw new Error("OpenAI stream ended before the response was complete");
+  }
+  return { ...final, output_text: final.output_text ?? text };
+}
+
 function openAiStructuredOutputError(response: OpenAiParsedResponse): string {
   const parts = ["OpenAI response did not include parsed structured output"];
   if (response.status) {
@@ -348,6 +383,7 @@ export function createAIClient(options: AIClientOptions = {}) {
     outputSchema: SCHEMA;
     schemaName: string;
     abortSignal?: AbortSignal;
+    onPartialText?: (text: string) => void;
     retryAttempt?: boolean;
   }): Promise<z.output<SCHEMA>> {
     const omitSampling = modelOmitsSamplingParams(params.model);
@@ -359,38 +395,48 @@ export function createAIClient(options: AIClientOptions = {}) {
     // `responses.create`, not `responses.parse`: parse calls create on the
     // unwrapped client internally, so Neatlogs never sees it. The structured
     // output is recovered from the JSON text by extractOpenAiStructuredOutput.
-    const response = (await params.client.responses.create(
-      {
-        model: params.model,
-        instructions: params.parsed.system,
-        input: buildPrompt(params.parsed.prompt, params.parsed.extraContext),
-        text: {
-          format: zodTextFormat(params.outputSchema, params.schemaName, {
-            description: params.parsed.schemaDescription,
-          }),
-        },
-        max_output_tokens: maxOutputTokens,
-        ...(omitSampling
-          ? {
-              reasoning: {
-                effort: params.retryAttempt
-                  ? ("minimal" as const)
-                  : ("low" as const),
-              },
-            }
-          : {}),
-        ...(!omitSampling && params.parsed.temperature != null
-          ? { temperature: params.parsed.temperature }
-          : {}),
-        ...(!omitSampling && params.parsed.topP != null
-          ? { top_p: params.parsed.topP }
-          : {}),
-        ...(!omitSampling && params.parsed.seed != null
-          ? { seed: params.parsed.seed }
-          : {}),
+    const request: ResponseCreateParamsNonStreaming = {
+      model: params.model,
+      instructions: params.parsed.system,
+      input: buildPrompt(params.parsed.prompt, params.parsed.extraContext),
+      text: {
+        format: zodTextFormat(params.outputSchema, params.schemaName, {
+          description: params.parsed.schemaDescription,
+        }),
       },
-      { signal: params.abortSignal },
-    )) as OpenAiParsedResponse;
+      max_output_tokens: maxOutputTokens,
+      ...(omitSampling
+        ? {
+            reasoning: {
+              effort: params.retryAttempt
+                ? ("minimal" as const)
+                : ("low" as const),
+            },
+          }
+        : {}),
+      ...(!omitSampling && params.parsed.temperature != null
+        ? { temperature: params.parsed.temperature }
+        : {}),
+      ...(!omitSampling && params.parsed.topP != null
+        ? { top_p: params.parsed.topP }
+        : {}),
+      ...(!omitSampling && params.parsed.seed != null
+        ? { seed: params.parsed.seed }
+        : {}),
+    };
+    const requestOptions = { signal: params.abortSignal };
+    const response = params.onPartialText
+      ? await readOpenAiStream(
+          await params.client.responses.create(
+            { ...request, stream: true },
+            requestOptions,
+          ),
+          params.onPartialText,
+        )
+      : ((await params.client.responses.create(
+          request,
+          requestOptions,
+        )) as OpenAiParsedResponse);
 
     recordLlmUsage(
       priceLlmUsage({
@@ -477,7 +523,7 @@ export function createAIClient(options: AIClientOptions = {}) {
       params: AIGenerateParams<SCHEMA>,
     ): Promise<z.output<SCHEMA>> {
       await neatlogsClient.ready();
-      const { output: outputSchema, abortSignal, ...rawParams } = params;
+      const { output: outputSchema, abortSignal, onPartialText, ...rawParams } = params;
       let parsed = generateParamsSchema.parse(rawParams);
       const schemaName = parsed.schemaName ?? "StructuredOutput";
       const openAiModel = resolveOpenAiModel(options, parsed.model);
@@ -500,6 +546,7 @@ export function createAIClient(options: AIClientOptions = {}) {
             outputSchema,
             schemaName,
             abortSignal,
+            onPartialText,
           });
         } catch (error) {
           if (shouldRetryOpenAiStructuredOutput(error)) {
@@ -520,6 +567,7 @@ export function createAIClient(options: AIClientOptions = {}) {
               outputSchema,
               schemaName,
               abortSignal,
+              onPartialText,
               retryAttempt: true,
             });
           }

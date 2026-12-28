@@ -2,8 +2,8 @@
  * Small determiner agent (chat research orchestration brain)
  *
  * Role:
- * Single entry point for **chat** research planning: guardrails → optional query enhancement →
- * structured JSON plan for pgvector recall, Serp tool calls, YouTube fetches, and direct URL scrapes.
+ * Single entry point for **chat** research planning: guardrails and optional query enhancement
+ * (at the same time; the enhanced query is dropped when guardrails block) → structured JSON plan for pgvector recall, Serp tool calls, YouTube fetches, and direct URL scrapes.
  *
  * Called from:
  * - `inngest/chatPipeline.ts` — `run-determiner` on every follow-up message
@@ -481,19 +481,13 @@ type DeterminerCoreResult = {
 
 async function runDeterminerCore(
   params: SmallDeterminerAgentParams,
+  researchPrompt: string,
   generate: typeof aiClient.generate,
 ): Promise<DeterminerCoreResult> {
   const tools = params.tools ?? serpEngines;
   const model = resolveDeterminerModel(params.model);
   const isNewsStory = params.isNewsStory === true;
   const recentMessages = recentMessagesForPrompt(params.recentMessages);
-  if (!isNewsStory) {
-    params.userPrompt = await runQueryEnhancerAgent({
-      query: params.userPrompt,
-      recentMessages,
-      abortSignal: params.abortSignal,
-    });
-  }
   const researchSourceCount = Math.max(0, params.researchSourceCount ?? 0);
   const extraContext: Record<string, unknown> = {
     researchSourceCount,
@@ -506,7 +500,7 @@ async function runDeterminerCore(
     system:
       params.system ??
       buildDeterminerSystemPrompt(tools, isNewsStory, researchSourceCount),
-    prompt: params.userPrompt,
+    prompt: researchPrompt,
     extraContext,
     schemaName: "SmallDeterminerOutput",
     schemaDescription:
@@ -524,7 +518,7 @@ async function runDeterminerCore(
       researchSourceCount,
       model,
     }),
-    researchPrompt: params.userPrompt,
+    researchPrompt,
   };
 }
 
@@ -551,36 +545,62 @@ async function applyGuardrails(
   return guardrail;
 }
 
+/**
+ * Guardrails and the query rewrite are independent, so they run together. A block
+ * always wins: the rewrite is cancelled and its result or error is ignored.
+ */
+export async function checkAndEnhance<G>(
+  guard: () => Promise<G>,
+  enhance: (abortSignal: AbortSignal) => Promise<string>,
+): Promise<{ guardrail: G; researchPrompt: string }> {
+  const cancel = new AbortController();
+  const enhancing = enhance(cancel.signal);
+  enhancing.catch(() => undefined);
+  try {
+    const guardrail = await guard();
+    return { guardrail, researchPrompt: await enhancing };
+  } catch (error) {
+    cancel.abort();
+    throw error;
+  }
+}
+
+async function runSmallDeterminer(
+  params: SmallDeterminerAgentParams,
+  generate: typeof aiClient.generate,
+): Promise<SmallDeterminerRunResult> {
+  const { guardrail, researchPrompt } = await checkAndEnhance(
+    () => applyGuardrails(params),
+    async (cancelled) =>
+      params.isNewsStory === true
+        ? params.userPrompt
+        : runQueryEnhancerAgent({
+            query: params.userPrompt,
+            recentMessages: recentMessagesForPrompt(params.recentMessages),
+            abortSignal: params.abortSignal
+              ? AbortSignal.any([params.abortSignal, cancelled])
+              : cancelled,
+          }),
+  );
+  const core = await runDeterminerCore(params, researchPrompt, generate);
+  return { guardrail, ...core };
+}
+
 export function createSmallDeterminerAgent(options: AIClientOptions = {}) {
   const client = createAIClient(options);
 
   return async function smallDeterminerAgent(
     params: SmallDeterminerAgentParams,
   ): Promise<SmallDeterminerRunResult> {
-    const guardrail = await applyGuardrails(params);
-    const core = await runDeterminerCore(params, client.generate.bind(client));
-    return {
-      guardrail,
-      determiner: core.determiner,
-      researchPrompt: core.researchPrompt,
-    };
+    return runSmallDeterminer(params, client.generate.bind(client));
   };
 }
 
-/** Run with the shared app `aiClient`. Guardrails run first; throws `GuardrailBlockedError` when blocked. */
+/** Run with the shared app `aiClient`. Throws `GuardrailBlockedError` when blocked. */
 async function runSmallDeterminerAgentUntraced(
   params: SmallDeterminerAgentParams,
 ): Promise<SmallDeterminerRunResult> {
-  const guardrail = await applyGuardrails(params);
-  const core = await runDeterminerCore(
-    params,
-    aiClient.generate.bind(aiClient),
-  );
-  return {
-    guardrail,
-    determiner: core.determiner,
-    researchPrompt: core.researchPrompt,
-  };
+  return runSmallDeterminer(params, aiClient.generate.bind(aiClient));
 }
 
 export const runSmallDeterminerAgent = agent("chat.smallDeterminer", runSmallDeterminerAgentUntraced);

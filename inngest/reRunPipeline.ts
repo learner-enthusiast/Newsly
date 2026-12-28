@@ -101,7 +101,6 @@
  * Return: `NewsRerunPipelineResult` (or `{ skipped: true, skipReason }` when guard skipped).
  */
 
-import { runNewsContentCleanerAgent } from "@/Agents/news/NewsContentCleanerAgent";
 import {
   runNewsSynthesizerAgent,
   storyHasPrimaryArticleSource,
@@ -167,7 +166,7 @@ import {
   resolveArticleImageUrl,
   resolveNewsStoryImageUrl,
 } from "@/services/news/articleImageUrl";
-import { scrapeUrlsWithFirecrawlRaw } from "@/services/firecrawl/scrapeUrls";
+import { scrapeAndCleanUrl } from "@/services/firecrawl/scrapeUrls";
 import {
   analyzeYoutubeTranscriptsInParallel,
   buildYoutubeArticlesForSynthesizer,
@@ -492,30 +491,17 @@ export const newsRerunPipelineFunction = inngest.createFunction(
           )
           .slice(0, scrapeBudget);
 
-        const scrapedBundles = await scrapeUrlsWithFirecrawlRaw(
-          selected.map((a) => a.url),
-        );
-
         const cleanedRows = await Promise.all(
-          selected.map(async (article, index) => {
+          selected.map(async (article) => {
             const normalizedMatch = normalized.find(
               (row) => row.url === article.url,
             );
-            const rawScrape = scrapedBundles[index]?.markdown?.trim() ?? "";
-            if (!rawScrape) {
-              return null;
-            }
-            const cleaned = await runNewsContentCleanerAgent({
-              location: config.location,
-              date: config.date,
-              content: rawScrape,
-              abortSignal: AbortSignal.timeout(180_000),
-            });
-            if (!cleaned.isValidArticle || !cleaned.cleanedContent.trim()) {
+            const scraped = await scrapeAndCleanUrl(article.url);
+            if (!scraped) {
               return null;
             }
             const imageUrl = resolveArticleImageUrl({
-              firecrawlPayload: scrapedBundles[index]?.raw,
+              firecrawlPayload: scraped.raw,
               serpImageUrl: normalizedMatch?.imageUrl ?? null,
             });
             return {
@@ -525,7 +511,7 @@ export const newsRerunPipelineFunction = inngest.createFunction(
                 domain: article.domain,
                 title: article.title,
                 sourceType: article.sourceType,
-                scrapedContent: cleaned.cleanedContent.trim(),
+                scrapedContent: scraped.content,
                 publishedAt: normalizedMatch?.publishedAt
                   ? new Date(normalizedMatch.publishedAt)
                   : null,

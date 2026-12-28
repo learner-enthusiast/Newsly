@@ -60,13 +60,17 @@ export function ChatConversation({
 }: ChatConversationProps) {
   const displayMessages = useMemo(
     () =>
-      messages.filter(
-        (message) =>
-          !(
-            isAssistantRole(message.role) &&
-            isChatAssistantProgressPlaceholder(message.content)
-          ),
-      ),
+      messages.flatMap((message) => {
+        const inProgress =
+          isAssistantRole(message.role) &&
+          isChatAssistantProgressPlaceholder(message.content);
+        if (!inProgress) {
+          return [message];
+        }
+        return message.draftContent
+          ? [{ ...message, content: message.draftContent }]
+          : [];
+      }),
     [messages],
   );
 

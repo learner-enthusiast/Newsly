@@ -101,6 +101,7 @@ export function privateSectionMetadata(title: string): Metadata {
 /** Plain-text description, cut at a word boundary to fit a search result. */
 export function toMetaDescription(text: string, maxLength = 160): string {
   const plain = text
+    .replace(/<\/?[a-z][^>]*>/gi, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/[*_`#>]+/g, "")
     .replace(/\s+/g, " ")

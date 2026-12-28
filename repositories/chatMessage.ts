@@ -1,5 +1,9 @@
 import { chatRoleForMemoryDescription } from "@/Agents/chat/chatMessageSummarizerVectorAgent";
 import { enqueueChatMessageVectorIndexing } from "@/inngest/chatMessageEmbeddingPipeline";
+import {
+  CHAT_ASSISTANT_PROGRESS_PLACEHOLDER,
+  isChatAssistantProgressPlaceholder,
+} from "@/services/chat/chatAssistantProgress";
 import { z } from "zod";
 import { prisma } from "@/db";
 
@@ -18,6 +22,7 @@ const chatMessageWriteSchema = z.object({
   isAStoryRequest: z.boolean().optional(),
   newsStoryId: newsStoryIdSchema.nullable().optional(),
   isRerunning: z.boolean().optional(),
+  draftContent: z.string().nullable().optional(),
 });
 
 const chatMessagePutSchema = chatMessageWriteSchema.omit({ chatSessionId: true });
@@ -48,13 +53,46 @@ export async function createChatMessage(input: ChatMessageCreateInput) {
     data: chatMessageWriteSchema.parse(input),
   });
 
-  if (chatRoleForMemoryDescription(saved.role)) {
+  indexChatMessage(saved);
+  return saved;
+}
+
+function indexChatMessage(message: {
+  id: string;
+  chatSessionId: string;
+  role: string;
+  content: string;
+}): void {
+  // A placeholder is indexed later, once `completeAssistantReply` has the answer.
+  if (
+    chatRoleForMemoryDescription(message.role) &&
+    !isChatAssistantProgressPlaceholder(message.content)
+  ) {
     enqueueChatMessageVectorIndexing({
-      chatMessageId: saved.id,
-      chatSessionId: saved.chatSessionId,
+      chatMessageId: message.id,
+      chatSessionId: message.chatSessionId,
     });
   }
+}
 
+/** Save the reply text so far. Ignored once the reply is final. */
+export async function saveAssistantReplyDraft(messageId: string, draft: string) {
+  await prisma.chatMessage.updateMany({
+    where: {
+      id: chatMessageIdSchema.parse(messageId),
+      content: CHAT_ASSISTANT_PROGRESS_PLACEHOLDER,
+    },
+    data: { draftContent: draft },
+  });
+}
+
+/** Replace the progress placeholder with the final answer and index it for recall. */
+export async function completeAssistantReply(messageId: string, content: string) {
+  const saved = await prisma.chatMessage.update({
+    where: { id: chatMessageIdSchema.parse(messageId) },
+    data: { content: z.string().min(1).parse(content), draftContent: null },
+  });
+  indexChatMessage(saved);
   return saved;
 }
 
@@ -145,6 +183,7 @@ export async function listChatMessagesCursorPage(input: {
       content: true,
       createdAt: true,
       loadingLogs: true,
+      draftContent: true,
       isAStoryRequest: true,
       newsStoryId: true,
     },

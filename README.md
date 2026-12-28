@@ -422,7 +422,7 @@ flowchart TD
 
 ### Frontend
 
-Next.js 16 App Router under `app/`. Server components render pages; client components handle forms, polling, chat UI, and motion. Public marketing pages (`/about`, `/blog`, `/privacy`, `/terms`, `/contact`) are static. There is no streaming from pipelines to the browser; the UI polls REST endpoints.
+Next.js 16 App Router under `app/`. Server components render pages; client components handle forms, polling, chat UI, and motion. Public marketing pages (`/about`, `/blog`, `/privacy`, `/terms`, `/contact`) are static. The UI polls REST endpoints. While a chat reply is being written, the pipeline saves the text so far to `ChatMessage.draftContent` and the chat page shows it.
 
 ### API / application layer
 
@@ -552,13 +552,13 @@ Per tier, three Serp calls run in parallel:
 
 ### Article extraction
 
-**What it does** — `scrapeUrlsWithFirecrawl(urls)` calls Firecrawl per URL (`Promise.all`), returning Markdown or `null` on failure.
+**What it does** — `scrapeUrlCached(url)` calls Firecrawl and keeps the result in `tool_call_cache` for 2 hours, so briefings, chats, reruns and stock research share pages. `scrapeAndCleanUrl(url)` also cleans the page as soon as it arrives. A failed scrape is `null`.
 
 **Produces** — Raw Markdown per selected URL.
 
 ### Content cleaning
 
-**What it does** — `NewsContentCleanerAgent` receives raw Markdown plus request date/location and returns `{ cleanedContent, isValidArticle }`. It strips navigation, ads, related-article modules, and boilerplate. It does not summarize or rewrite facts.
+**What it does** — `NewsContentCleanerAgent` receives the page as numbered lines and returns the line ranges that belong to the article; code copies those lines, so wording and numbers cannot change. It leaves out navigation, ads, related-article modules, and boilerplate. Results are cached by page text for 24 hours. Compare changes with `pnpm eval:agents`.
 
 **Why it exists** — Firecrawl output contains page chrome that wastes synthesizer tokens and can mislead clustering. Invalid pages (paywalls, index pages) are dropped here.
 
@@ -694,7 +694,7 @@ Guardrails are a **scope and safety classifier**, not a fact-checker or an answe
 
 ### Query enhancement
 
-`runQueryEnhancerAgent` fixes grammar/spelling and resolves conversational references ("what about their Q2?") using up to 10 recent messages. It does not add facts not present in the prompt. It is **skipped** when the session is a story deep dive (`isNewsStory = true`), because the deep-dive prompt is already a long research brief. The enhanced prompt becomes `researchPrompt` for every downstream step.
+`runQueryEnhancerAgent` fixes grammar/spelling and resolves conversational references ("what about their Q2?") using up to 10 recent messages. It does not add facts not present in the prompt. It is **skipped** when the session is a story deep dive (`isNewsStory = true`), because the deep-dive prompt is already a long research brief. It runs at the same time as the guardrails; if they block the message, its result is dropped. The enhanced prompt becomes `researchPrompt` for every downstream step.
 
 ### Determiner
 
@@ -736,7 +736,7 @@ If `evidence.useYoutube`: `fetchChatYoutubeEvidence` runs one YouTube Serp searc
 
 ### Research source creation
 
-For each surviving URL: Firecrawl → `NewsContentCleanerAgent` (date = today UTC) → `createResearchSource({ chatSessionId, url, domain, title, content ≤ 50,000 chars, sourceType })`, with insert concurrency 4. YouTube rows are saved the same way with transcript text. `createResearchSource` fire-and-forgets `research/source.index.requested` so the row gets a description and an embedding.
+For each surviving URL: Firecrawl → `NewsContentCleanerAgent` → `createResearchSource({ chatSessionId, url, domain, title, content ≤ 50,000 chars, sourceType })`, with insert concurrency 4. YouTube rows are saved the same way with transcript text. `createResearchSource` fire-and-forgets `research/source.index.requested` so the row gets a description and an embedding.
 
 ### Final research context
 
@@ -1060,7 +1060,7 @@ All agents call `clients/AIClient.ts`, which wraps the OpenAI SDK (structured ou
 | **GAI Overview search generator** | Transformation | Turn an AI Overview into follow-up queries | overview text | query list | News, chat Serp |
 | **Research article selector** | Selection | Rank Serp links for scraping | prompt, links, topPercent | selected links | News, chat (via wrapper) |
 | **Article synthesizer (chat)** | Selection | Chat-tuned wrapper over the selector (40 %, max 6) | prompt, hits | selected links | Chat, deep dive |
-| **News content cleaner** | Transformation | Strip page noise; validate article | markdown, date, location | `{ cleanedContent, isValidArticle }` | News, chat, story |
+| **News content cleaner** | Transformation | Strip page noise; validate article | markdown | `{ cleanedContent, isValidArticle }` | News, chat, story |
 | **YouTube video agent** | Selection | Pick relevant videos | Serp video rows, prompt | selection | News |
 | **YouTube transcript agent** | Transformation | Analyze a transcript | transcript | structured analysis | News |
 | **YouTube transcript synthesize agent** | Synthesis | Merge analyses into facts | analyses | facts + overview | News |
@@ -1197,7 +1197,7 @@ flowchart LR
 | cron `15 3 * * *` | Inngest | `api-v1-maintenance` | drops old rate-limit windows and expired idempotency keys | — |
 | cron `TZ=Asia/Kolkata 0 6 * * *` | Inngest | `provider-usage-reconcile` | compares recorded SerpAPI and Firecrawl credits with provider usage APIs | — |
 
-Why Inngest: research runs for minutes and calls flaky external APIs. `step.run` memoizes completed steps so a retry resumes rather than restarts; `onFailure` hooks write user-visible failure state; parallel `Promise.all` of steps runs independent branches concurrently. Locally, `pnpm inngest:dev` runs the dev server against `/api/inngest`. In production the SDK runs in dev mode (`INNGEST_DEV=1`) against a self-hosted dev server.
+Why Inngest: research runs for minutes and calls flaky external APIs. `step.run` memoizes completed steps so a retry resumes rather than restarts; `onFailure` hooks write user-visible failure state; parallel `Promise.all` of steps runs independent branches concurrently. Locally, `pnpm inngest:dev` runs the dev server against `/api/inngest`. In production, set `INNGEST_DEV=0` with `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` to use Inngest Cloud, and register `https://<domain>/api/inngest` as the app URL there.
 
 ---
 
@@ -1587,7 +1587,7 @@ In prose: a user action creates a canonical record and an event. For chat paths,
 Rationale below is inferred from the implementation unless a code comment states it.
 
 ### Durable background pipelines
-**Problem** — Research exceeds HTTP timeouts and depends on flaky APIs. **Implementation** — Inngest functions with `step.run`, timeouts, idempotency, `onFailure`. **Trade-off** — Requires a dev server locally and polling in the UI; no streaming.
+**Problem** — Research exceeds HTTP timeouts and depends on flaky APIs. **Implementation** — Inngest functions with `step.run`, timeouts, idempotency, `onFailure`. **Trade-off** — Requires a dev server locally and polling in the UI.
 
 ### Separate news, chat, and story pipelines
 **Problem** — Breadth (briefing) and precision (question) need different budgets and outputs. **Implementation** — Three functions sharing services. **Trade-off** — Some duplicated step shapes; the deep-dive first turn is a fourth handler.
@@ -1765,7 +1765,7 @@ Values are never committed. Required variables cause a startup error when missin
 | Lint | `pnpm lint` |
 | Typecheck | `pnpm typecheck` |
 | Prisma | `pnpm db:generate` · `pnpm db:migrate` · `pnpm db:migrate:deploy` · `pnpm db:push` · `pnpm db:studio` · `pnpm db:migrate:reset` |
-| Tests (Node test runner via tsx) | `pnpm test:guardrails` · `pnpm test:query-enhancer` · `pnpm test:small-determiner` · `pnpm test:youtube-transcript` · `pnpm test:youtube-video` · `pnpm test:youtube-research` · `pnpm test:story-votes` · `pnpm test:news-generation` · `pnpm test:newsletter` · `pnpm test:billing` · `pnpm test:api` · `pnpm test:usage` · `pnpm test:upstox` |
+| Tests (Node test runner via tsx) | `pnpm test:guardrails` · `pnpm test:query-enhancer` · `pnpm test:small-determiner` · `pnpm test:youtube-transcript` · `pnpm test:youtube-video` · `pnpm test:youtube-research` · `pnpm test:story-votes` · `pnpm test:news-generation` · `pnpm test:newsletter` · `pnpm test:billing` · `pnpm test:api` · `pnpm test:usage` · `pnpm test:upstox` · `pnpm test:agents` |
 | Instruments / metros | `pnpm instruments:sync` · `pnpm news:metros:seed` · `pnpm system-user:seed` |
 | Hosted-agent contract | `pnpm api:check` |
 
@@ -1885,7 +1885,7 @@ When `Subscription.currentPeriodEnd` is more than **five days** in the past, `re
 1. Installs `cloudflared` and opens an SSH session to the server through Cloudflare Access (service token).
 2. On the server: `git pull --ff-only origin main` → `pnpm install --frozen-lockfile` → `pnpm exec prisma generate` → `pnpm run db:migrate:deploy` → `pnpm run build` → `sudo systemctl restart newsly`.
 
-So: a single host runs Next.js as a systemd service (`newsly`), reads `.env` from the repo root, and runs Prisma migrations at deploy time. Inngest runs in dev mode (`INNGEST_DEV=1`) in this deployment. `scripts/repair-prod-migration-history.sql` documents a one-time repair of `_prisma_migrations` after migrations were squashed. Database hosting and domain configuration are outside the repository.
+So: a single host runs Next.js as a systemd service (`newsly`), reads `.env` from the repo root, and runs Prisma migrations at deploy time. Inngest uses Inngest Cloud when the server's `.env` has `INNGEST_DEV=0` and both Inngest keys. `scripts/repair-prod-migration-history.sql` documents a one-time repair of `_prisma_migrations` after migrations were squashed. Database hosting and domain configuration are outside the repository.
 
 ---
 
@@ -1918,7 +1918,7 @@ So: a single host runs Next.js as a systemd service (`newsly`), reads `.env` fro
 
 - **Domain scope** — Chat research is restricted to finance/economics/business by guardrails; other topics are refused.
 - **External dependencies** — Quality and availability depend on SerpAPI, Firecrawl, and OpenAI quotas and uptime; there is no provider fallback for search or scraping.
-- **Latency** — Briefings take minutes; chat turns take seconds to minutes depending on research. The UI polls; there is no streaming.
+- **Latency** — Briefings take minutes; chat turns take seconds to minutes depending on research. The UI polls, and shows chat replies while they are being written.
 - **Strict date filtering** — Briefing articles must match the request day (with a previous-evening tolerance), which can drop relevant slightly-older coverage.
 - **Primary-article rule** — Topics covered only on video produce no story.
 - **Deep-dive first turn** — No pgvector reuse (by design, the session is new).

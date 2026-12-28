@@ -78,7 +78,6 @@
  * worker only fills gaps and writes the single PENDING → READY user story.
  */
 
-import { runNewsContentCleanerAgent } from "@/Agents/news/NewsContentCleanerAgent";
 import {
   runNewsSynthesizerAgent,
   storyHasPrimaryArticleSource,
@@ -106,7 +105,7 @@ import {
   chatStoryPipelineEventDataSchema,
   type ChatStoryPipelineEventData,
 } from "@/services/chat/chatStoryPipelineTypes";
-import { scrapeUrlsWithFirecrawl } from "@/services/firecrawl/scrapeUrls";
+import { scrapeAndCleanUrl } from "@/services/firecrawl/scrapeUrls";
 import {
   chatStoryCompletedNotification,
   chatStoryFailedNotification,
@@ -114,7 +113,6 @@ import {
 } from "@/services/notifications/pipelineNotifications";
 import { resolveNewsStoryImageUrl } from "@/services/news/articleImageUrl";
 import { canonicalResearchUrl } from "@/services/chat/normalizeSerpResults";
-import { todayIsoDateUtc } from "@/services/chat/researchPrompt";
 import { toJsonSafeStepOutput } from "@/services/news/normalizeArticles";
 import { updateChatStoryRequestAssistantMessage } from "@/repositories/chatMessage";
 import {
@@ -281,21 +279,10 @@ export const chatStoryPipelineFunction = inngest.createFunction(
       if (urls.length === 0) {
         return toJsonSafeStepOutput([]);
       }
-      const markdown = await scrapeUrlsWithFirecrawl(urls);
-      const cleanerDate = todayIsoDateUtc();
       const rows = await Promise.all(
-        urls.map(async (url, index) => {
-          const raw = markdown[index]?.trim() ?? "";
-          if (!raw) {
-            return null;
-          }
-          const cleaned = await runNewsContentCleanerAgent({
-            location: null,
-            date: cleanerDate,
-            content: raw,
-            abortSignal: AbortSignal.timeout(180_000),
-          });
-          if (!cleaned.isValidArticle || !cleaned.cleanedContent.trim()) {
+        urls.map(async (url) => {
+          const scraped = await scrapeAndCleanUrl(url);
+          if (!scraped) {
             return null;
           }
           let domain = url;
@@ -308,7 +295,7 @@ export const chatStoryPipelineFunction = inngest.createFunction(
             url,
             domain,
             title: url,
-            scrapedContent: cleaned.cleanedContent.trim(),
+            scrapedContent: scraped.content,
             sourceType: "web",
             isPrimaryStorySource: true,
           };

@@ -138,7 +138,7 @@ export const EVIDENCE: EvidenceRow[] = [
       "Upstox calls retry twice with backoff; a failed Firecrawl scrape becomes null and the pipeline continues on the rest; a failed stock research run is marked FAILED with the error; a tracing failure runs the code untraced.",
     links: [
       { label: "Upstox retry", href: githubFileUrl("clients/upstoxClient.ts", 208) },
-      { label: "Firecrawl null on failure", href: githubFileUrl("services/firecrawl/scrapeUrls.ts", 5) },
+      { label: "Firecrawl null on failure", href: githubFileUrl("services/firecrawl/scrapeUrls.ts", 103) },
       { label: "onFailure", href: githubFileUrl("inngest/stockResearch/stockResearchPipeline.ts", 137) },
     ],
   },

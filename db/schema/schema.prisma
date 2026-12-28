@@ -263,6 +263,8 @@ model ChatMessage {
   isAStoryRequest Boolean @default(false) @map("is_a_story_request")
   newsStoryId     String? @map("news_story_id") @db.Uuid
   isRerunning     Boolean @default(false) @map("is_rerunning")
+  /// Reply text so far while the assistant is still writing; null once `content` is final.
+  draftContent    String? @map("draft_content") @db.Text
 
   chatSession ChatSession           @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
   embedding   ChatMessageEmbedding?

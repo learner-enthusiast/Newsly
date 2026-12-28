@@ -57,6 +57,15 @@ export const prismaToolCallCache: ToolCallCacheStore = {
   },
 };
 
+/** Expired rows are never read; the daily maintenance job deletes them. */
+export async function deleteExpiredToolCalls(now = new Date()): Promise<number> {
+  const prisma = await db();
+  const { count } = await prisma.toolCallCache.deleteMany({
+    where: { expiresAt: { lte: now } },
+  });
+  return count;
+}
+
 export type CallToolOptions<T> = {
   /** Stable tool name, e.g. "serp.google_images". */
   tool: string;

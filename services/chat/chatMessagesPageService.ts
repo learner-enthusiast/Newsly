@@ -24,6 +24,7 @@ function serializeRow(row: {
   content: string;
   createdAt: Date;
   loadingLogs: string[];
+  draftContent: string | null;
   isAStoryRequest: boolean;
   newsStoryId: string | null;
 }): SerializedChatMessageListItem {
@@ -33,6 +34,7 @@ function serializeRow(row: {
     content: row.content,
     createdAt: row.createdAt.toISOString(),
     loadingLogs: row.loadingLogs ?? [],
+    draftContent: row.draftContent,
     isAStoryRequest: row.isAStoryRequest,
     newsStoryId: row.newsStoryId,
   };

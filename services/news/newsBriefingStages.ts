@@ -22,8 +22,7 @@ import {
   type SelectedResearchArticle,
 } from "@/Agents/news/ResearchArticleSelectorAgent";
 import { serpEngines } from "@/SERP/index";
-import { firecrawlClient } from "@/clients/FireCrawlClient";
-import { scrapeMarkdownFromFirecrawl } from "@/services/chat/chatSerpResearch";
+import { scrapeUrlCached } from "@/services/firecrawl/scrapeUrls";
 import { resolveArticleImageUrl } from "@/services/news/articleImageUrl";
 import type { NewsGenerationConfig } from "@/services/news/newsGenerationRequest";
 import {
@@ -80,8 +79,6 @@ const TOPIC_SERP_TIMEOUT_MS = 15_000;
 /** Per-article caps: one slow page must not hold up the whole scrape step. */
 const FIRECRAWL_TIMEOUT_MS = 15_000;
 const CLEANER_TIMEOUT_MS = 25_000;
-/** The synthesizer reads ~7k chars per article; cleaning more only adds latency. */
-const CLEANER_INPUT_MAX_CHARS = 9_000;
 
 /** A Firecrawl failure faster than this is treated as a rejection worth one retry. */
 const FIRECRAWL_FAST_FAILURE_MS = 5_000;
@@ -122,13 +119,13 @@ async function scrapeOnce(
       return { error: "timeout" };
     }
     try {
-      const raw = await rejectAfter(firecrawlClient.scrape({ url }), remaining);
-      if (raw === TIMED_OUT) {
+      const scraped = await rejectAfter(scrapeUrlCached(url), remaining);
+      if (scraped === TIMED_OUT) {
         return { error: "timeout" };
       }
-      const markdown = scrapeMarkdownFromFirecrawl(raw)?.trim() ?? "";
+      const markdown = scraped.markdown?.trim() ?? "";
       if (markdown) {
-        return { markdown, raw };
+        return { markdown, raw: scraped.raw };
       }
       lastError = "empty";
     } catch (error) {
@@ -620,9 +617,7 @@ export async function scrapeAndCleanArticles(input: {
       }
       try {
         const cleaned = await runNewsContentCleanerAgent({
-          location: config.location,
-          date: config.date,
-          content: raw.slice(0, CLEANER_INPUT_MAX_CHARS),
+          content: raw,
           abortSignal: AbortSignal.timeout(CLEANER_TIMEOUT_MS),
         });
         if (!cleaned.isValidArticle || !cleaned.cleanedContent.trim()) {

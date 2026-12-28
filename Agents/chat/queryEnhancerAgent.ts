@@ -19,7 +19,7 @@
  *
  * Output: Single enhanced query string (plain text, no JSON wrapper).
  *
- * Does not: choose Serp engines, scrape pages, or apply guardrails (runs after guardrails pass).
+ * Does not: choose Serp engines, scrape pages, or apply guardrails (runs alongside them).
  */
 
 import { aiClient, createAIClient, type AIClientOptions } from "@/clients/AIClient";

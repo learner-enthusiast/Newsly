@@ -42,12 +42,12 @@
  *    Session metadata, user message validation, last ~10 prior turns (excluding
  *    current), chat history slice for ChatModel, `isFirstUserMessage` flag.
  *
- * 2. auto-rename-user-chat (conditional)
+ * 2. auto-rename-user-chat (conditional, parallel with step 3)
  *    First message in a non–news-story session → `runChatSessionTitleAgent` →
  *    patch `ChatSession.title`.
  *
  * 3. run-determiner
- *    `runSmallDeterminerAgent`: guardrails, query enhancer, Serp tool plan,
+ *    `runSmallDeterminerAgent`: guardrails + query enhancer (parallel), Serp tool plan,
  *    vector recall query, YouTube / AI-overview flags. Guardrail block returns
  *    `{ blocked: true }` without throwing.
  *
@@ -71,7 +71,7 @@
  *    session (canonical URL keys).
  *
  * 9. firecrawl-and-save-research
- *    Firecrawl + `runNewsContentCleanerAgent`; insert `ResearchSource` rows;
+ *    Firecrawl + `runNewsContentCleanerAgent` per page (cached); insert `ResearchSource` rows;
  *    save YouTube transcript rows; bounded concurrency on inserts.
  *
  * ── Story handoff branch (`shouldCreateStory === true`) ─────────────────────
@@ -86,6 +86,7 @@
  * ── Normal reply branch ─────────────────────────────────────────────────────
  *
  * 11. generate-assistant-reply — `runChatModelAgent` with Serp hits + research context.
+ *     Text so far is saved to `ChatMessage.draftContent`, which the UI shows.
  * 12. save-assistant-message — persist agent Markdown (`role=agent`).
  * 13. create-completion-notification — idempotent `CHAT_RESEARCH_COMPLETED`.
  * 14. enqueue-potential-story-topics — `step.sendEvent` →
@@ -118,7 +119,6 @@
  * `chatStoryIdentifierAgent` (potential topics). Story completion uses `chat/story.research.requested`.
  */
 
-import { runNewsContentCleanerAgent } from "@/Agents/news/NewsContentCleanerAgent";
 import { runArticleSynthesizerAgent } from "@/Agents/chat/ArticleSythesizerAgent";
 import {
   runChatModelAgent,
@@ -134,11 +134,13 @@ import { createPipelineLogger } from "@/clients/pipelineLogger";
 import { inngest } from "@/clients/inngestClient";
 import {
   appendChatMessageLoadingLog,
+  completeAssistantReply,
   findAssistantReplyAfterUserMessage,
   createChatMessage,
   getUserChatMessageForSession,
   listRecentChatMessagesByChatSessionId,
   patchChatMessage,
+  saveAssistantReplyDraft,
 } from "@/repositories/chatMessage";
 import { appendNewsStoryLoadingLog } from "@/repositories/newsStory";
 import { CHAT_PIPELINE_RECENT_MESSAGE_LIMIT } from "@/services/chat/recentChatMessagesForPipeline";
@@ -170,12 +172,11 @@ import {
   augmentDeterminerForStoryHandoff,
   resolveShouldCreateStoryFromEvent,
 } from "@/services/chat/messageStoryCreation";
-import { todayIsoDateUtc } from "@/services/chat/researchPrompt";
 import { enrichSelectedArticlesWithSerpImages } from "@/services/chat/enrichSelectedArticlesWithSerpImages";
 import { runChatInstrumentResearch } from "@/services/chat/instrumentResearch";
 import type { ChatMarketData } from "@/services/chat/instrumentResearchTypes";
 import { resolveArticleImageUrl } from "@/services/news/articleImageUrl";
-import { scrapeUrlsWithFirecrawlRaw } from "@/services/firecrawl/scrapeUrls";
+import { scrapeAndCleanUrl } from "@/services/firecrawl/scrapeUrls";
 import {
   canonicalResearchUrl,
   type NormalizedSerpHit,
@@ -198,6 +199,7 @@ import {
   CHAT_ASSISTANT_PROGRESS_PLACEHOLDER,
   isChatAssistantProgressPlaceholder,
 } from "@/services/chat/chatAssistantProgress";
+import { createReplyDraftWriter } from "@/services/chat/chatReplyDraft";
 import { CHAT_STORY_REQUEST_PENDING_CONTENT } from "@/services/chat/chatStoryRequestMessage";
 import { NonRetriableError } from "inngest";
 import { z } from "zod";
@@ -403,10 +405,10 @@ export const messageChatPipelineFunction = inngest.createFunction(
 
           const historyRows = await listRecentChatMessagesByChatSessionId(
             input.chatSessionId,
-            CHAT_PIPELINE_RECENT_MESSAGE_LIMIT + 1,
+            CHAT_PIPELINE_RECENT_MESSAGE_LIMIT + 2,
           );
           const historyWithoutCurrent = historyRows.filter(
-            (row) => row.id !== message.id,
+            (row) => row.id !== message.id && row.id !== assistantProgress.id,
           );
           const isFirstUserMessage = !historyWithoutCurrent.some((row) =>
             isUserRole(row.role),
@@ -459,28 +461,28 @@ export const messageChatPipelineFunction = inngest.createFunction(
         }),
       ]);
 
-      if (
+      const needsTitle =
         !chatContext.session.isFromNewsStory &&
         chatContext.isFirstUserMessage &&
-        shouldAutoRenameUserChatTitle(chatContext.session.title)
-      ) {
-        await step.run("auto-rename-user-chat", async () => {
-          const elapsed = createStepTimer();
-          pipelineLog("auto-rename-user-chat", "start");
-          const title = await autoRenameUserChatFromFirstMessage({
-            chatSessionId: chatContext.session.id,
-            messageContent: chatContext.userMessage.content,
-            abortSignal: AbortSignal.timeout(30_000),
-          });
-          pipelineLog("auto-rename-user-chat", "done", {
-            durationMs: elapsed(),
-            title,
-          });
-          return toJsonSafeStepOutput({ title });
-        });
-      }
+        shouldAutoRenameUserChatTitle(chatContext.session.title);
+      const renaming = needsTitle
+        ? step.run("auto-rename-user-chat", async () => {
+            const elapsed = createStepTimer();
+            pipelineLog("auto-rename-user-chat", "start");
+            const title = await autoRenameUserChatFromFirstMessage({
+              chatSessionId: chatContext.session.id,
+              messageContent: chatContext.userMessage.content,
+              abortSignal: AbortSignal.timeout(30_000),
+            });
+            pipelineLog("auto-rename-user-chat", "done", {
+              durationMs: elapsed(),
+              title,
+            });
+            return toJsonSafeStepOutput({ title });
+          })
+        : null;
 
-      const determinerResult = await step.run("run-determiner", async () => {
+      const determining = step.run("run-determiner", async () => {
         const elapsed = createStepTimer();
         pipelineLog("run-determiner", "start", {
           researchSourceCount: researchInventory.researchSourceCount,
@@ -516,6 +518,7 @@ export const messageChatPipelineFunction = inngest.createFunction(
           throw error;
         }
       });
+      const [determinerResult] = await Promise.all([determining, renaming]);
 
       const determinerParsed = determinerFromStep(determinerResult);
       if ("blocked" in determinerParsed && determinerParsed.blocked) {
@@ -845,49 +848,25 @@ export const messageChatPipelineFunction = inngest.createFunction(
               count: scrapeTargets.length,
             });
 
-            const scrapedBundles = await scrapeUrlsWithFirecrawlRaw(
-              scrapeTargets.map((article) => article.url),
-            );
-
-            const cleanerDate = todayIsoDateUtc();
-
             const cleanedRows = await Promise.all(
-              scrapeTargets.map(async (article, index) => {
-                const rawScrape = scrapedBundles[index]?.markdown?.trim() ?? "";
-                if (!rawScrape) {
-                  pipelineLog(
-                    "firecrawl-and-save-research",
-                    "skip empty scrape",
-                    { url: article.url },
-                  );
-                  return null;
-                }
-
+              scrapeTargets.map(async (article) => {
                 try {
-                  const cleaned = await runNewsContentCleanerAgent({
-                    location: null,
-                    date: cleanerDate,
-                    content: rawScrape,
-                    abortSignal: AbortSignal.timeout(180_000),
-                  });
-                  if (
-                    !cleaned.isValidArticle ||
-                    !cleaned.cleanedContent.trim()
-                  ) {
+                  const scraped = await scrapeAndCleanUrl(article.url);
+                  if (!scraped) {
                     pipelineLog(
                       "firecrawl-and-save-research",
-                      "skip invalid after clean",
+                      "skip empty scrape or non-article",
                       { url: article.url },
                     );
                     return null;
                   }
                   const imageUrl = resolveArticleImageUrl({
-                    firecrawlPayload: scrapedBundles[index]?.raw,
+                    firecrawlPayload: scraped.raw,
                     serpImageUrl: article.imageUrl ?? null,
                   });
                   return {
                     article,
-                    content: cleaned.cleanedContent.trim(),
+                    content: scraped.content,
                     imageUrl,
                   };
                 } catch {
@@ -1049,6 +1028,9 @@ export const messageChatPipelineFunction = inngest.createFunction(
           const elapsed = createStepTimer();
           pipelineLog("generate-assistant-reply", "start");
           const chatHistory = chatContext.chatHistoryForModel;
+          const draft = createReplyDraftWriter((text) =>
+            saveAssistantReplyDraft(assistantProgress.id, text),
+          );
 
           const markdown = await runChatModelAgent({
             prompt: chatContext.userMessage.content,
@@ -1060,8 +1042,9 @@ export const messageChatPipelineFunction = inngest.createFunction(
             },
             marketData,
             chatHistory,
+            onPartialMarkdown: draft.push,
             abortSignal: AbortSignal.timeout(300_000),
-          });
+          }).finally(draft.stop);
 
           pipelineLog("generate-assistant-reply", "done", {
             durationMs: elapsed(),
@@ -1083,9 +1066,7 @@ export const messageChatPipelineFunction = inngest.createFunction(
               id: again.id,
             });
             await appendChatMessageLoadingLog(again.id, "Reply generated.");
-            const saved = await patchChatMessage(again.id, {
-              content: assistantMarkdown,
-            });
+            const saved = await completeAssistantReply(again.id, assistantMarkdown);
             return toJsonSafeStepOutput({
               id: saved.id,
               role: saved.role,
@@ -1158,6 +1139,7 @@ export const messageChatPipelineFunction = inngest.createFunction(
             await appendChatMessageLoadingLog(again.id, "Pipeline failed.");
             const saved = await patchChatMessage(again.id, {
               content: `Research pipeline failed: ${message}`,
+              draftContent: null,
             });
             return toJsonSafeStepOutput({ id: saved.id });
           }

@@ -10,6 +10,8 @@ export type SerializedChatMessageListItem = {
   content: string;
   createdAt: string;
   loadingLogs: string[];
+  /** Reply text so far while the assistant is still writing. */
+  draftContent?: string | null;
   isAStoryRequest: boolean;
   newsStoryId: string | null;
 };

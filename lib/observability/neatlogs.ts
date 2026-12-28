@@ -203,6 +203,13 @@ function withUsage<T>(fn: (totals: UsageTotals) => Promise<T>): Promise<T> {
   return usageScopes.run([...(usageScopes.getStore() ?? []), totals], () => fn(totals));
 }
 
+/** Run `fn` and return the LLM usage it caused (evals and scripts). */
+export function measureLlmUsage<T>(
+  fn: () => Promise<T>,
+): Promise<{ value: T; usage: UsageTotals }> {
+  return withUsage(async (usage) => ({ value: await fn(), usage }));
+}
+
 function setUsage(active: ActiveSpan | null, totals: UsageTotals, durationMs: number) {
   if (!active) return;
   try {

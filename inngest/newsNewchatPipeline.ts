@@ -107,9 +107,18 @@ import { GuardrailBlockedError } from "@/Agents/chat/guardrails";
 import { createPipelineLogger } from "@/clients/pipelineLogger";
 import { inngest } from "@/clients/inngestClient";
 import {
+  completeAssistantReply,
   createChatMessage,
+  findAssistantReplyAfterUserMessage,
   listRecentChatMessagesByChatSessionId,
+  patchChatMessage,
+  saveAssistantReplyDraft,
 } from "@/repositories/chatMessage";
+import {
+  CHAT_ASSISTANT_PROGRESS_PLACEHOLDER,
+  isChatAssistantProgressPlaceholder,
+} from "@/services/chat/chatAssistantProgress";
+import { createReplyDraftWriter } from "@/services/chat/chatReplyDraft";
 import { CHAT_PIPELINE_RECENT_MESSAGE_LIMIT } from "@/services/chat/recentChatMessagesForPipeline";
 import { getChatSessionByIdForUser } from "@/repositories/chatSession";
 import { listNewsSourcesByIdsForStory } from "@/repositories/newsSource";
@@ -587,11 +596,33 @@ export const chatPipelineFunction = inngest.createFunction(
         },
       );
 
+      const assistantProgress = await step.run(
+        "ensure-assistant-progress-message",
+        async () => {
+          const existing = await findAssistantReplyAfterUserMessage(
+            input.chatSessionId,
+            input.userMessageId,
+          );
+          const row =
+            existing ??
+            (await createChatMessage({
+              chatSessionId: input.chatSessionId,
+              role: "agent",
+              content: CHAT_ASSISTANT_PROGRESS_PLACEHOLDER,
+              loadingLogs: ["Sources collected."],
+            }));
+          return toJsonSafeStepOutput({ id: row.id });
+        },
+      );
+
       const assistantMarkdown = await step.run(
         "generate-assistant-reply",
         async () => {
           const elapsed = createStepTimer();
           pipelineLog("generate-assistant-reply", "start");
+          const draft = createReplyDraftWriter((text) =>
+            saveAssistantReplyDraft(assistantProgress.id, text),
+          );
 
           const markdown = await runChatModelAgent({
             prompt: userMessage.content,
@@ -602,8 +633,9 @@ export const chatPipelineFunction = inngest.createFunction(
             },
             marketData,
             chatHistory: chatHistoryForModel,
+            onPartialMarkdown: draft.push,
             abortSignal: AbortSignal.timeout(300_000),
-          });
+          }).finally(draft.stop);
 
           pipelineLog("generate-assistant-reply", "done", {
             durationMs: elapsed(),
@@ -617,11 +649,10 @@ export const chatPipelineFunction = inngest.createFunction(
         "save-assistant-message",
         async () => {
           pipelineLog("save-assistant-message", "start");
-          const saved = await createChatMessage({
-            chatSessionId: input.chatSessionId,
-            role: "agent",
-            content: assistantMarkdown,
-          });
+          const saved = await completeAssistantReply(
+            assistantProgress.id,
+            assistantMarkdown,
+          );
           pipelineLog("save-assistant-message", "done", { id: saved.id });
           return toJsonSafeStepOutput({
             id: saved.id,
@@ -654,13 +685,22 @@ export const chatPipelineFunction = inngest.createFunction(
       const message = error instanceof Error ? error.message : String(error);
       pipelineLog("run", "failed", { error: message });
 
-      await step.run("save-error-message", async () =>
-        createChatMessage({
-          chatSessionId: input.chatSessionId,
-          role: "agent",
-          content: `Research pipeline failed: ${message}`,
-        }),
-      );
+      await step.run("save-error-message", async () => {
+        const content = `Research pipeline failed: ${message}`;
+        const existing = await findAssistantReplyAfterUserMessage(
+          input.chatSessionId,
+          input.userMessageId,
+        );
+        const saved =
+          existing && isChatAssistantProgressPlaceholder(existing.content)
+            ? await patchChatMessage(existing.id, { content, draftContent: null })
+            : await createChatMessage({
+                chatSessionId: input.chatSessionId,
+                role: "agent",
+                content,
+              });
+        return toJsonSafeStepOutput({ id: saved.id });
+      });
       throw error;
     }
   },

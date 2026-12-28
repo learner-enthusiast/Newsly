@@ -6,6 +6,7 @@ import { resolveChatResearchJob } from "@/services/chat/chatResearchProgress";
 import {
   hasAssistantReplyAfterLastUser,
 } from "@/services/chat/chatUiUtils";
+import { hasReplyDraft } from "@/services/chat/chatAssistantProgress";
 import type { SerializedChatMessageListItem } from "@/services/chat/chatMessagePagination";
 
 type ChatResearchProgressPanelProps = {
@@ -18,7 +19,9 @@ export function ChatResearchProgressPanel({
   status,
 }: ChatResearchProgressPanelProps) {
   const isPending =
-    status === "initializing" && !hasAssistantReplyAfterLastUser(messages);
+    status === "initializing" &&
+    !hasAssistantReplyAfterLastUser(messages) &&
+    !hasReplyDraft(messages);
   const job = resolveChatResearchJob(messages);
 
   const progress = useChatAsyncJobProgress(

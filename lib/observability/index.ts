@@ -5,6 +5,7 @@ export {
   continueWorkflow,
   currentRunContext,
   embedding,
+  measureLlmUsage,
   recordLlmUsage,
   runWorkflow,
   startWorkflow,
