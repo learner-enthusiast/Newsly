@@ -33,7 +33,9 @@ export function createInngestClient(options: InngestClientOptions = {}) {
     createFunction: client.createFunction.bind(client),
     send: client.send.bind(client),
     serve(functions: InngestFunction.Like[] = []) {
-      return serveInngest({ client, functions });
+      // Steps can run for minutes. Streaming sends a heartbeat meanwhile, so a proxy
+      // with a response timeout (Heroku: 30 s) does not cut the request off.
+      return serveInngest({ client, functions, streaming: true });
     },
   };
 }

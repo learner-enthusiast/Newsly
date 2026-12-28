@@ -1,7 +1,9 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
-const databaseUrl = process.env.DATABASE_URL ?? process.env.DB_URL;
+// Migrations need a direct connection; the app itself uses the pooled DATABASE_URL.
+const databaseUrl =
+  process.env.DIRECT_URL || process.env.DATABASE_URL || process.env.DB_URL;
 
 export default defineConfig({
   schema: "db/schema",

@@ -1887,6 +1887,17 @@ When `Subscription.currentPeriodEnd` is more than **five days** in the past, `re
 
 So: a single host runs Next.js as a systemd service (`newsly`), reads `.env` from the repo root, and runs Prisma migrations at deploy time. Inngest uses Inngest Cloud when the server's `.env` has `INNGEST_DEV=0` and both Inngest keys. `scripts/repair-prod-migration-history.sql` documents a one-time repair of `_prisma_migrations` after migrations were squashed. Database hosting and domain configuration are outside the repository.
 
+### Heroku
+
+`Procfile` runs `prisma migrate deploy` before each release and `next start` for the web process, which reads Heroku's `PORT`.
+
+- The build needs the config vars, because the `NEXT_PUBLIC_*` values are compiled in. Set them before the first push.
+- `DATABASE_URL` is the pooled Neon URL and `DIRECT_URL` the direct one. Only migrations use `DIRECT_URL`.
+- Set `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`, leave `INNGEST_DEV` unset, then sync `https://<app>/api/inngest` in Inngest Cloud. Pipelines run inside the web dyno.
+- Heroku ends a request that sends nothing for 30 seconds. `/api/inngest` streams a heartbeat, so steps can run longer than that.
+- Use a dyno that does not sleep, so scheduled jobs reach the app.
+- `heroku-cleanup` removes `.next/cache`, which would otherwise count towards the 500 MB slug limit.
+
 ---
 
 ### Search engines and health
