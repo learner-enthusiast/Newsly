@@ -1650,8 +1650,7 @@ Pages render on the server; client components are limited to forms, polling, cha
 ├── scripts/                 # Ops SQL (production migration-history repair)
 ├── instrumentation.ts       # Loads env validation at server start
 ├── proxy.ts                 # Clerk middleware
-├── prisma.config.ts         # Prisma 7 config (schema path, migrations, datasource)
-└── .github/workflows/deploy.yml
+└── prisma.config.ts         # Prisma 7 config (schema path, migrations, datasource)
 ```
 
 ---
@@ -1880,12 +1879,9 @@ When `Subscription.currentPeriodEnd` is more than **five days** in the past, `re
 
 ## Deployment
 
-`.github/workflows/deploy.yml` deploys on push to `main` (or manual dispatch):
+Deploy with `git push heroku main`. Nothing deploys or runs checks automatically on a push to GitHub.
 
-1. Installs `cloudflared` and opens an SSH session to the server through Cloudflare Access (service token).
-2. On the server: `git pull --ff-only origin main` → `pnpm install --frozen-lockfile` → `pnpm exec prisma generate` → `pnpm run db:migrate:deploy` → `pnpm run build` → `sudo systemctl restart newsly`.
-
-So: a single host runs Next.js as a systemd service (`newsly`), reads `.env` from the repo root, and runs Prisma migrations at deploy time. Inngest uses Inngest Cloud when the server's `.env` has `INNGEST_DEV=0` and both Inngest keys. `scripts/repair-prod-migration-history.sql` documents a one-time repair of `_prisma_migrations` after migrations were squashed. Database hosting and domain configuration are outside the repository.
+`scripts/repair-prod-migration-history.sql` documents a one-time repair of `_prisma_migrations` after migrations were squashed.
 
 ### Heroku
 
@@ -1906,7 +1902,6 @@ So: a single host runs Next.js as a systemd service (`newsly`), reads `.env` fro
 - `lib/seo` holds page metadata and JSON-LD. Public pages use `pageMetadata`; personal pages use `privatePageMetadata` or `privateSectionMetadata` (`noindex`).
 - `/newsStory` and public `/newsStory/[storyId]` pages are rendered on the server. A missing story returns 404.
 - `GET /api/health` returns 200 when Postgres answers and 503 otherwise.
-- `.github/workflows/ci.yml` runs lint, types, tests and a build. `deploy.yml` does not wait for it.
 
 ---
 
