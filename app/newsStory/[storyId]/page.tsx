@@ -9,6 +9,7 @@ import {
 } from "@/lib/seo/metadata";
 import { httpsImageUrl, storyStructuredData } from "@/lib/seo/structuredData";
 import { getNewsStoryPageResult } from "@/services/news/apiService";
+import { getCachedPublicStory } from "@/services/news/publicStoryCache";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -22,7 +23,7 @@ type NewsStoryPageProps = {
 /** What a signed-out visitor may see. Shared by the metadata and the page. */
 const loadPublicStory = cache(async (storyId: string) =>
   z.uuid().safeParse(storyId).success
-    ? getNewsStoryPageResult(storyId, null)
+    ? getCachedPublicStory(storyId)
     : null,
 );
 

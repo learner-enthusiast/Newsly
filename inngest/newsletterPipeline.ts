@@ -52,13 +52,16 @@ import {
 } from "@/lib/observability";
 
 export const NEWSLETTER_RUN_EVENT = "newsletter/run" as const;
-/** Daily at 00:00 UTC: queues the coming day's sends, each for its exact time. */
-export const NEWSLETTER_SCHEDULER_CRON = "0 0 * * *";
+/**
+ * Daily at 00:30 UTC: queues the coming day's sends, each for its exact time.
+ * All daily jobs share this time so the database wakes once for them, not once each.
+ */
+export const NEWSLETTER_SCHEDULER_CRON = "30 0 * * *";
 /** A day, plus an hour so a late scheduler run leaves no gap. */
 const NEWSLETTER_QUEUE_WINDOW_MS = 25 * 60 * 60 * 1000;
 const QUEUE_BATCH_SIZE = 100;
-/** Daily at 03:30 UTC. */
-export const NEWSLETTER_EDITION_CLEANUP_CRON = "30 3 * * *";
+/** Daily at 00:30 UTC, with the other daily jobs. */
+export const NEWSLETTER_EDITION_CLEANUP_CRON = "30 0 * * *";
 
 const cleanupLog = createPipelineLogger("[newsletter-edition-cleanup]");
 

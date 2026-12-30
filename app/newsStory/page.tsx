@@ -1,9 +1,6 @@
 import { NewsStoriesListView } from "@/components/news/results/NewsStoriesListView";
 import { pageMetadata } from "@/lib/seo/metadata";
-import {
-  listPublicNewsStories,
-  PUBLIC_NEWS_STORIES_DEFAULT_LIMIT,
-} from "@/services/news/apiService";
+import { getCachedPublicStoryList } from "@/services/news/publicStoryCache";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -38,11 +35,7 @@ export default async function NewsStoriesPage({
 }: NewsStoriesPageProps) {
   const page = await readPage(searchParams);
   const [initialData, { userId }] = await Promise.all([
-    listPublicNewsStories({
-      page,
-      limit: PUBLIC_NEWS_STORIES_DEFAULT_LIMIT,
-      viewerUserId: null,
-    }),
+    getCachedPublicStoryList(page),
     auth(),
   ]);
   if (page > 1 && initialData.stories.length === 0) {

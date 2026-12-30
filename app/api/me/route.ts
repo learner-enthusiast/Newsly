@@ -1,3 +1,4 @@
+import { expirePublicStories } from "@/services/news/publicStoryCache";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
@@ -65,5 +66,6 @@ export async function DELETE() {
   }
 
   const user = await deleteUser(userId);
+  expirePublicStories();
   return NextResponse.json(user);
 }

@@ -4,6 +4,7 @@ import { getAuthenticatedUser, requireAuthenticatedUser } from "@/lib/auth";
 import {
   getNewsStoryPageResult,
 } from "@/services/news/apiService";
+import { expirePublicStories } from "@/services/news/publicStoryCache";
 import {
   updateOwnedUserStory,
   userStoryContentUpdateSchema,
@@ -63,6 +64,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (!updated) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
+    expirePublicStories();
     const result = await getNewsStoryPageResult(storyId, user.id);
     if (!result) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });

@@ -4,7 +4,10 @@ import { useNotificationPages } from "@/hooks/useNotificationPages";
 import type { SerializedNotification } from "@/services/notifications/notificationApiSchemas";
 import { useCallback, useEffect } from "react";
 
-const POLL_INTERVAL_MS = 10_000;
+const POLL_INTERVAL_MS = 30_000;
+/** Polling stops after this long without input, so an open tab doesn't keep the database awake. */
+const IDLE_AFTER_MS = 2 * 60_000;
+const ACTIVITY_EVENTS = ["pointermove", "pointerdown", "keydown", "scroll"] as const;
 
 type MarkReadResponse = {
   success: boolean;
@@ -27,12 +30,40 @@ export function useNotifications(enabled: boolean) {
       return;
     }
 
-    const intervalId = window.setInterval(() => {
-      void pages.refreshLatestPage();
-    }, POLL_INTERVAL_MS);
+    // The first page is loaded by `useNotificationPages`.
+    let lastRefreshAt = Date.now();
+    let lastActiveAt = Date.now();
+
+    const refreshIfDue = () => {
+      const now = Date.now();
+      if (
+        document.visibilityState === "visible" &&
+        now - lastActiveAt < IDLE_AFTER_MS &&
+        now - lastRefreshAt >= POLL_INTERVAL_MS
+      ) {
+        lastRefreshAt = now;
+        void pages.refreshLatestPage();
+      }
+    };
+    // Coming back after a break refreshes at once.
+    const onActivity = () => {
+      lastActiveAt = Date.now();
+      refreshIfDue();
+    };
+
+    const intervalId = window.setInterval(refreshIfDue, POLL_INTERVAL_MS);
+    const listenerOptions = { passive: true, capture: true };
+    for (const name of ACTIVITY_EVENTS) {
+      window.addEventListener(name, onActivity, listenerOptions);
+    }
+    document.addEventListener("visibilitychange", onActivity);
 
     return () => {
       window.clearInterval(intervalId);
+      for (const name of ACTIVITY_EVENTS) {
+        window.removeEventListener(name, onActivity, listenerOptions);
+      }
+      document.removeEventListener("visibilitychange", onActivity);
     };
   }, [enabled, pages.refreshLatestPage]);
 

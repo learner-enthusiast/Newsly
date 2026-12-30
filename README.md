@@ -230,7 +230,7 @@ USER
 
 **Purpose** — Tell the user when background research finished or failed.
 
-**System flow** — Pipelines write idempotent `Notification` rows (news completed/failed, chat research completed/failed, deep dive completed/failed, chat story completed/failed). The header bell polls `GET /api/notifications` every 10 seconds. See [Notifications](#notifications).
+**System flow** — Pipelines write idempotent `Notification` rows (news completed/failed, chat research completed/failed, deep dive completed/failed, chat story completed/failed). The header bell polls `GET /api/notifications` every 30 seconds while the tab is visible and in use. See [Notifications](#notifications).
 
 ### Authentication
 
@@ -1191,10 +1191,10 @@ flowchart LR
 | `stock/research.requested` | `POST /api/stockResearch`, hosted-agent `POST /research/reports` | `stock-research-pipeline` | `event.data.stockResearchId` | 30 m |
 | `newsletter/run` | daily scheduler, newsletter create/edit/resume, the previous run, and test send | `newsletter-run` | event id per newsletter and slot | — |
 | `newsletter/edition.build` | newsletter run | `newsletter-edition-build` | concurrency on fingerprint + period | — |
-| cron `0 0 * * *` | Inngest | `newsletter-scheduler` | queues the next 25 h of sends as delayed events | — |
-| cron `30 3 * * *` | Inngest | `newsletter-edition-cleanup` | — | — |
+| cron `30 0 * * *` | Inngest | `newsletter-scheduler` | queues the next 25 h of sends as delayed events | — |
+| cron `30 0 * * *` | Inngest | `newsletter-edition-cleanup` | — | — |
 | `api/job.webhook.requested` | hosted-agent job create | `api-v1-job-webhook` | `event.data.jobId` | polls up to 30 m |
-| cron `15 3 * * *` | Inngest | `api-v1-maintenance` | drops old rate-limit windows and expired idempotency keys | — |
+| cron `30 0 * * *` | Inngest | `api-v1-maintenance` | drops old rate-limit windows and expired idempotency keys | — |
 | cron `TZ=Asia/Kolkata 0 6 * * *` | Inngest | `provider-usage-reconcile` | compares recorded SerpAPI and Firecrawl credits with provider usage APIs | — |
 
 Why Inngest: research runs for minutes and calls flaky external APIs. `step.run` memoizes completed steps so a retry resumes rather than restarts; `onFailure` hooks write user-visible failure state; parallel `Promise.all` of steps runs independent branches concurrently. Locally, `pnpm inngest:dev` runs the dev server against `/api/inngest`. In production, set `INNGEST_DEV=0` with `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` to use Inngest Cloud, and register `https://<domain>/api/inngest` as the app URL there.
@@ -1322,7 +1322,7 @@ sequenceDiagram
 | Chat turn | `POST /api/chat[/id]` | `GET /api/newsStoryChat/[chatSessionId]` | `ChatLayout` `POLL_MS` | derived `status` is `ready`/`failed` and no story is generating |
 | Deep dive | `POST /api/newsStoryChat` | same as chat | same | same |
 | Chat story | (inside chat) | story page `GET /api/news/stories/[storyId]` and chat state | 5 s (`useNewsStoryPolling`) | `isGenerating` false |
-| Notifications | — | `GET /api/notifications` | 10 s (`useNotifications`) | — |
+| Notifications | — | `GET /api/notifications` | 30 s while in use (`useNotifications`) | — |
 
 Chat status is **derived from messages**: `initializing` while the last user message has no agent reply; `failed` if the latest reply starts with `Research pipeline failed:`; otherwise `ready`.
 

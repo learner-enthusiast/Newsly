@@ -103,6 +103,34 @@ export async function findUserNewsRequest(input: FindNewsRequestInput) {
   return findNewsRequestByUserScopeDate(input);
 }
 
+/** Whether the saved row already matches Clerk, so no write is needed. */
+export function isUserSyncedWithClerk(
+  saved: Record<keyof UserCreateInput, unknown>,
+  user: ClerkUser,
+): boolean {
+  const comparable = (value: unknown) => (value instanceof Date ? value.getTime() : value);
+  return Object.entries(userWriteSchema.parse(clerkUserToCreateInput(user))).every(
+    ([key, value]) =>
+      value === undefined ||
+      comparable(saved[key as keyof UserCreateInput]) === comparable(value),
+  );
+}
+
+export async function getUserWithSubscription(clerkId: string) {
+  return prisma.user.findUnique({
+    where: { clerkId: clerkIdSchema.parse(clerkId) },
+    include: {
+      subscription: {
+        select: {
+          status: true,
+          currentPeriodEnd: true,
+          currentPeriodStart: true,
+        },
+      },
+    },
+  });
+}
+
 export async function upsertUserFromClerk(user: ClerkUser) {
   const data = userWriteSchema.parse(clerkUserToCreateInput(user));
   const { clerkId, ...update } = data;

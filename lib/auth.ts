@@ -1,7 +1,13 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
-import { prisma } from "@/db";
-import { reconcileExpiredProSubscription } from "@/services/billing/userPlan";
-import { upsertUserFromClerk } from "@/repositories/user";
+import {
+  isProExpiredPastGrace,
+  reconcileExpiredProSubscription,
+} from "@/services/billing/userPlan";
+import {
+  getUserWithSubscription,
+  isUserSyncedWithClerk,
+  upsertUserFromClerk,
+} from "@/repositories/user";
 
 export async function getAuthenticatedUser() {
   const { userId } = await auth();
@@ -16,21 +22,19 @@ export async function getAuthenticatedUser() {
     return null;
   }
 
+  // One read in the usual case; writes only when something changed.
+  const saved = await getUserWithSubscription(userId);
+  const synced = saved != null && isUserSyncedWithClerk(saved, clerkUser);
+  const expired =
+    saved?.plan === "PRO" &&
+    isProExpiredPastGrace(saved.subscription?.currentPeriodEnd ?? null);
+  if (synced && !expired) {
+    return saved;
+  }
+
   const user = await upsertUserFromClerk(clerkUser);
   await reconcileExpiredProSubscription(user.id);
-
-  return prisma.user.findUnique({
-    where: { id: user.id },
-    include: {
-      subscription: {
-        select: {
-          status: true,
-          currentPeriodEnd: true,
-          currentPeriodStart: true,
-        },
-      },
-    },
-  });
+  return getUserWithSubscription(userId);
 }
 
 export async function requireAuthenticatedUser() {

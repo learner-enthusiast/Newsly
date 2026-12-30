@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuthenticatedUser } from "@/lib/auth";
 import { getNewsStoryPageResult } from "@/services/news/apiService";
+import { expirePublicStories } from "@/services/news/publicStoryCache";
 import {
   publishOwnedUserStory,
   unpublishOwnedUserStory,
@@ -23,6 +24,7 @@ export async function POST(_request: Request, context: RouteContext) {
     if (!updated) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
+    expirePublicStories();
     const result = await getNewsStoryPageResult(storyId, user.id);
     return NextResponse.json(result);
   } catch (error) {
@@ -45,6 +47,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
     if (!updated) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
+    expirePublicStories();
     const result = await getNewsStoryPageResult(storyId, user.id);
     return NextResponse.json(result);
   } catch (error) {

@@ -3,7 +3,8 @@ import { inngest } from "@/clients/inngestClient";
 import { deleteExpiredIdempotencyKeys } from "@/lib/api/v1/idempotency";
 import { deleteOldRateLimitWindows } from "@/lib/api/v1/rateLimit";
 
-export const API_MAINTENANCE_CRON = "15 3 * * *";
+/** With the other daily jobs, so the database wakes once for all of them. */
+export const API_MAINTENANCE_CRON = "30 0 * * *";
 
 const RATE_LIMIT_RETENTION_MS = 2 * 24 * 60 * 60 * 1000;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { setVisibleTimeout } from "@/lib/visibleTimeout";
 import {
   isStockResearchInProgress,
   STOCK_RESEARCH_POLL_MS,
@@ -45,7 +46,7 @@ export function useStockResearchPolling(id: string | undefined) {
     const researchId: string = id;
     const abortController = new AbortController();
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelTimer: (() => void) | undefined;
 
     async function poll() {
       if (cancelled) {
@@ -63,7 +64,7 @@ export function useStockResearchPolling(id: string | undefined) {
         setError(null);
         setPollWarning(null);
         if (isStockResearchInProgress(payload.stockResearch.status)) {
-          timer = setTimeout(poll, STOCK_RESEARCH_POLL_MS);
+          cancelTimer = setVisibleTimeout(poll, STOCK_RESEARCH_POLL_MS);
         }
       } catch (pollError) {
         if (
@@ -79,7 +80,7 @@ export function useStockResearchPolling(id: string | undefined) {
         setPollWarning(
           "Connection issue — still checking your research in the background…",
         );
-        timer = setTimeout(poll, STOCK_RESEARCH_POLL_MS);
+        cancelTimer = setVisibleTimeout(poll, STOCK_RESEARCH_POLL_MS);
       }
     }
 
@@ -87,9 +88,7 @@ export function useStockResearchPolling(id: string | undefined) {
     return () => {
       cancelled = true;
       abortController.abort();
-      if (timer) {
-        clearTimeout(timer);
-      }
+      cancelTimer?.();
     };
   }, [id]);
 
