@@ -9,7 +9,7 @@
 
 import type { NewsletterFrequency, NewsScope } from "@/db/generated/client";
 import { fingerprint, normalizeParams } from "@/lib/newsletter/fingerprint";
-import { newsWindow } from "@/lib/newsletter/schedule";
+import { computeNextRun, newsWindow, type ScheduleInput } from "@/lib/newsletter/schedule";
 import { storyCreateScriptPath } from "@/services/videoScript/videoScriptTypes";
 import { getNewsletterById } from "@/repositories/newsletter";
 import {
@@ -65,6 +65,22 @@ export function editionKeyForRun(newsletter: EditionParams, scheduledFor: Date) 
     periodKey: window.periodKey,
     date: window.date,
   };
+}
+
+/** The slot after this send. Slots missed while sends were down are dropped, not caught up. */
+export function nextRunAfterSend(
+  newsletter: Omit<ScheduleInput, "from">,
+  scheduledFor: Date,
+  now: Date = new Date(),
+): Date {
+  return computeNextRun({
+    frequency: newsletter.frequency,
+    sendTimeLocal: newsletter.sendTimeLocal,
+    timezone: newsletter.timezone,
+    dayOfWeek: newsletter.dayOfWeek,
+    dayOfMonth: newsletter.dayOfMonth,
+    from: scheduledFor > now ? scheduledFor : now,
+  });
 }
 
 /** Claims the (newsletter, scheduledFor) slot; a slot already sent is not sent again. */

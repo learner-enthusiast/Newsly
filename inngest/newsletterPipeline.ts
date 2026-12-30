@@ -2,7 +2,6 @@ import { NewsletterDigestEmail } from "@/emails/NewsletterDigestEmail";
 import { inngest } from "@/clients/inngestClient";
 import { sendEmail } from "@/lib/email/sendEmail";
 import { getAppUrl } from "@/lib/email/resendClient";
-import { computeNextRun } from "@/lib/newsletter/schedule";
 import {
   isNewsletterEmailStopped,
   NEWSLETTER_STOPPED_RESULT,
@@ -38,6 +37,7 @@ import {
   emailImageUrl,
   loadNewsletterForRun,
   newsletterStoryLinks,
+  nextRunAfterSend,
   selectStoriesForSend,
   testRunScheduledFor,
 } from "@/services/newsletter/newsletterRun";
@@ -52,7 +52,11 @@ import {
 } from "@/lib/observability";
 
 export const NEWSLETTER_RUN_EVENT = "newsletter/run" as const;
-export const NEWSLETTER_SCHEDULER_CRON = "*/5 * * * *";
+/** Daily at 00:00 UTC: queues the coming day's sends, each for its exact time. */
+export const NEWSLETTER_SCHEDULER_CRON = "0 0 * * *";
+/** A day, plus an hour so a late scheduler run leaves no gap. */
+const NEWSLETTER_QUEUE_WINDOW_MS = 25 * 60 * 60 * 1000;
+const QUEUE_BATCH_SIZE = 100;
 /** Daily at 03:30 UTC. */
 export const NEWSLETTER_EDITION_CLEANUP_CRON = "30 3 * * *";
 
@@ -227,6 +231,47 @@ export const newsletterEditionBuildFunction = inngest.createFunction(
   },
 );
 
+type QueueableNewsletter = { id: string; nextRunAt: Date | string | null };
+
+/**
+ * Queues each newsletter's next send for its exact time. Sends beyond the queue
+ * window are left to a later daily scheduler run. Safe to call twice for a slot:
+ * the event id dedupes, and a run only proceeds if it can claim the slot.
+ */
+export async function queueNewsletterRuns(rows: QueueableNewsletter[]): Promise<number> {
+  if (isNewsletterEmailStopped()) {
+    return 0;
+  }
+  const now = Date.now();
+  const slots = rows.flatMap((row) => {
+    const at = row.nextRunAt ? new Date(row.nextRunAt) : null;
+    return at && at.getTime() <= now + NEWSLETTER_QUEUE_WINDOW_MS ? [{ id: row.id, at }] : [];
+  });
+  if (slots.length === 0) {
+    return 0;
+  }
+  const events = await Promise.all(
+    slots.map(async ({ id, at }) => {
+      const scheduledFor = at.toISOString();
+      // One Neatlogs run per delivery.
+      const trace = await startWorkflow(WORKFLOWS.newsletter, {
+        endUserId: SYSTEM_END_USER_ID,
+        source: "cron",
+        input: { newsletterId: id, nextRunAt: scheduledFor },
+      });
+      return {
+        name: NEWSLETTER_RUN_EVENT,
+        data: { newsletterId: id, scheduledFor, trace },
+        id: `newsletter-run-${id}-${scheduledFor}`,
+        // Overdue slots run now.
+        ts: Math.max(at.getTime(), now),
+      };
+    }),
+  );
+  await inngest.send(events);
+  return events.length;
+}
+
 export const newsletterSchedulerFunction = inngest.createFunction(
   {
     id: "newsletter-scheduler",
@@ -237,35 +282,16 @@ export const newsletterSchedulerFunction = inngest.createFunction(
     if (isNewsletterEmailStopped()) {
       return NEWSLETTER_STOPPED_RESULT;
     }
-    const due = await step.run("load-due", () => listDueNewsletters(new Date()));
-    // One Neatlogs run per delivery, opened inside a step so replays reuse it.
-    const traces = await step.run("open-run-traces", () =>
-      Promise.all(
-        due.map((row) =>
-          startWorkflow(WORKFLOWS.newsletter, {
-            endUserId: SYSTEM_END_USER_ID,
-            source: "cron",
-            input: { newsletterId: row.id, nextRunAt: row.nextRunAt },
-          }),
-        ),
-      ),
+    const due = await step.run("load-due", () =>
+      listDueNewsletters(new Date(Date.now() + NEWSLETTER_QUEUE_WINDOW_MS)),
     );
-    for (const [index, row] of due.entries()) {
-      if (!row.nextRunAt) {
-        continue;
-      }
-      const scheduledIso = new Date(String(row.nextRunAt)).toISOString();
-      await step.sendEvent(`enqueue-${row.id}`, {
-        name: NEWSLETTER_RUN_EVENT,
-        data: {
-          newsletterId: row.id,
-          scheduledFor: scheduledIso,
-          trace: traces[index],
-        },
-        id: `newsletter-run-${row.id}-${scheduledIso}`,
-      });
+    let enqueued = 0;
+    for (let i = 0; i < due.length; i += QUEUE_BATCH_SIZE) {
+      enqueued += await step.run(`queue-runs-${i / QUEUE_BATCH_SIZE}`, () =>
+        queueNewsletterRuns(due.slice(i, i + QUEUE_BATCH_SIZE)),
+      );
     }
-    return { enqueued: due.length };
+    return { enqueued };
   },
 );
 
@@ -293,6 +319,26 @@ export const newsletterRunFunction = inngest.createFunction(
     }
     const newsletter = loaded.newsletter;
 
+    if (!testRun) {
+      // Claims the slot: fails if the schedule was edited after this run was
+      // queued, or if another run already took the slot.
+      const nextRunAt = await step.run("advance-next-run", async () => {
+        const next = nextRunAfterSend(newsletter, scheduledFor);
+        const advanced = await advanceNewsletterNextRunIfMatches(
+          newsletter.id,
+          scheduledFor,
+          next,
+        );
+        return advanced ? next.toISOString() : null;
+      });
+      if (!nextRunAt) {
+        return { skipped: true, reason: "superseded" as const };
+      }
+      await step.run("queue-next-run", () =>
+        queueNewsletterRuns([{ id: newsletter.id, nextRunAt }]),
+      );
+    }
+
     const claim = await step.run("upsert-delivery", () =>
       claimDeliverySlot(newsletter.id, scheduledFor),
     );
@@ -300,25 +346,6 @@ export const newsletterRunFunction = inngest.createFunction(
       return { skipped: true, reason: claim.skip };
     }
     const delivery = { id: claim.deliveryId };
-
-    if (!testRun && newsletter.nextRunAt) {
-      const expectedAt = new Date(String(newsletter.nextRunAt));
-      const nextRunAt = computeNextRun({
-        frequency: newsletter.frequency,
-        sendTimeLocal: newsletter.sendTimeLocal,
-        timezone: newsletter.timezone,
-        dayOfWeek: newsletter.dayOfWeek,
-        dayOfMonth: newsletter.dayOfMonth,
-        from: scheduledFor,
-      });
-      await step.run("advance-next-run", () =>
-        advanceNewsletterNextRunIfMatches(
-          newsletter.id,
-          expectedAt,
-          nextRunAt,
-        ),
-      );
-    }
 
     const window = editionKeyForRun(newsletter, scheduledFor);
     const fp = window.fingerprint;

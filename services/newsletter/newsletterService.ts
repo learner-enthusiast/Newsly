@@ -13,12 +13,24 @@ import {
   createNewsletterSchema,
   updateNewsletterSchema,
 } from "@/services/newsletter/newsletterSchemas";
-import { enqueueNewsletterTestRun } from "@/inngest/newsletterPipeline";
+import { enqueueNewsletterTestRun, queueNewsletterRuns } from "@/inngest/newsletterPipeline";
 
 /** Over the per-user newsletter cap. */
 export class NewsletterLimitError extends Error {}
 /** Cross-field rule broken after merging a PATCH with the saved row. */
 export class NewsletterInputError extends Error {}
+
+/**
+ * Queues a send that falls before the next daily scheduler run. The newsletter is
+ * already saved, so a queueing error is logged and left to that run to pick up.
+ */
+async function queueNextSend(id: string, nextRunAt: Date | null) {
+  try {
+    await queueNewsletterRuns([{ id, nextRunAt }]);
+  } catch (error) {
+    console.error("[newsletter] could not queue next send", { newsletterId: id, error });
+  }
+}
 
 export async function listNewsletters(userId: string) {
   const rows = await listNewslettersForUser(userId);
@@ -111,6 +123,8 @@ export async function createNewsletterForUser(
     nextRunAt,
     isActive: true,
   });
+
+  await queueNextSend(row.id, row.nextRunAt);
 
   return serializeNewsletter({ ...row, deliveries: [] });
 }
@@ -214,6 +228,9 @@ export async function updateNewsletterForUser(
   if (!updated) {
     return null;
   }
+  if (nextRunAt?.getTime() !== existing.nextRunAt?.getTime()) {
+    await queueNextSend(id, nextRunAt);
+  }
   const full = await getNewsletterForUser(id, userId);
   return full ? serializeNewsletter(full) : null;
 }
@@ -237,6 +254,7 @@ export async function setNewsletterActive(
       })
     : null;
   await patchNewsletter(id, userId, { isActive, nextRunAt });
+  await queueNextSend(id, nextRunAt);
   const full = await getNewsletterForUser(id, userId);
   return full ? serializeNewsletter(full) : null;
 }

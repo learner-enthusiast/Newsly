@@ -1189,9 +1189,9 @@ flowchart LR
 | `chat/message.index.requested` | `createChatMessage` (fire-and-forget) | `chat-message-embedding-index` | — | 15 m |
 | `chat/potential-story-topics.requested` | message chat pipeline after reply | `chat-potential-story-topics` | `event.data.chatMessageId` | 10 m |
 | `stock/research.requested` | `POST /api/stockResearch`, hosted-agent `POST /research/reports` | `stock-research-pipeline` | `event.data.stockResearchId` | 30 m |
-| `newsletter/run` | scheduler (every 5 minutes) and test send | `newsletter-run` | event id per newsletter and slot | — |
+| `newsletter/run` | daily scheduler, newsletter create/edit/resume, the previous run, and test send | `newsletter-run` | event id per newsletter and slot | — |
 | `newsletter/edition.build` | newsletter run | `newsletter-edition-build` | concurrency on fingerprint + period | — |
-| cron `*/5 * * * *` | Inngest | `newsletter-scheduler` | — | — |
+| cron `0 0 * * *` | Inngest | `newsletter-scheduler` | queues the next 25 h of sends as delayed events | — |
 | cron `30 3 * * *` | Inngest | `newsletter-edition-cleanup` | — | — |
 | `api/job.webhook.requested` | hosted-agent job create | `api-v1-job-webhook` | `event.data.jobId` | polls up to 30 m |
 | cron `15 3 * * *` | Inngest | `api-v1-maintenance` | drops old rate-limit windows and expired idempotency keys | — |

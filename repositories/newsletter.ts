@@ -98,14 +98,15 @@ export async function deleteNewsletter(id: string, userId: string) {
   return result.count > 0;
 }
 
-export async function listDueNewsletters(now: Date, limit = 50) {
+/** Active newsletters whose next send is at or before `before`. */
+export async function listDueNewsletters(before: Date) {
   return await prisma.newsletter.findMany({
     where: {
       isActive: true,
-      nextRunAt: { lte: now },
+      nextRunAt: { lte: before },
     },
     orderBy: { nextRunAt: "asc" },
-    take: limit,
+    select: { id: true, nextRunAt: true },
   });
 }
 

@@ -18,7 +18,7 @@ import {
   findEditionByFingerprintAndPeriod,
   getEditionById,
 } from "@/repositories/newsEdition";
-import { listDueNewsletters } from "@/repositories/newsletter";
+import { advanceNewsletterNextRunIfMatches, listDueNewsletters } from "@/repositories/newsletter";
 import { patchNewsletterDeliveryIfExists } from "@/repositories/newsletterDelivery";
 import { listNewsStoriesByNewsRequestId } from "@/repositories/newsStory";
 import { cleanupOldEditions } from "@/services/newsletter/editionCleanup";
@@ -27,6 +27,7 @@ import {
   claimDeliverySlot,
   editionKeyForRun,
   loadNewsletterForRun,
+  nextRunAfterSend,
   selectStoriesForSend,
   testRunScheduledFor,
 } from "@/services/newsletter/newsletterRun";
@@ -36,6 +37,9 @@ import {
   setNewsletterActive,
   updateNewsletterForUser,
 } from "@/services/newsletter/newsletterService";
+
+// Saving a newsletter queues its next send; the stop switch keeps tests from sending events.
+process.env.STOP_NEWSLETTER_EMAIL = "true";
 
 const createdUserIds: string[] = [];
 
@@ -224,6 +228,32 @@ describe("newsletter lifecycle", () => {
     assert.ok(next.getTime() <= before.getTime() + 86_400_000, "within one day for DAILY");
     const due = await listDueNewsletters(new Date());
     assert.ok(!due.some((row) => row.id === newsletter.id), "nothing is due right now");
+  });
+
+  test("send after missed days → next future slot, not a backlog", () => {
+    const now = new Date("2026-12-30T12:00:00.000Z");
+    const missed = new Date("2026-12-27T02:30:00.000Z"); // 08:00 IST
+    const next = nextRunAfterSend(
+      { frequency: "DAILY", sendTimeLocal: "08:00", timezone: "Asia/Kolkata" },
+      missed,
+      now,
+    );
+    assert.equal(next.toISOString(), "2026-12-31T02:30:00.000Z");
+  });
+
+  test("one queued run per slot; a run for an edited slot is superseded", async () => {
+    const user = await makeUser();
+    const newsletter = await makeNewsletter(user.id);
+    const slot = new Date(newsletter.nextRunAt!);
+    const next = nextRunAfterSend(await freshNewsletter(newsletter.id), slot);
+    const claims = await Promise.all([
+      advanceNewsletterNextRunIfMatches(newsletter.id, slot, next),
+      advanceNewsletterNextRunIfMatches(newsletter.id, slot, next),
+    ]);
+    assert.deepEqual([...claims].sort(), [false, true]);
+
+    await updateNewsletterForUser(user.id, newsletter.id, { sendTimeLocal: "21:15" });
+    assert.equal(await advanceNewsletterNextRunIfMatches(newsletter.id, next, next), false);
   });
 
   test("edit schedule → nextRunAt updated correctly", async () => {
