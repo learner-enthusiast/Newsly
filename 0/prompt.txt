@@ -1,0 +1,9 @@
+from where do i get inngest event key
+
+---
+
+from where do i get inngest event key
+
+---
+
+set the inngest_event_key in heroku updated in .env.prod
