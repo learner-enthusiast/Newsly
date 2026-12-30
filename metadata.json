@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB3T0JTY3NQE8DY2SW6VZTS7",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 4,
+  "files_touched": [
+    "README.md",
+    "app/api/me/route.ts",
+    "app/api/news/stories/[storyId]/publish/route.ts",
+    "app/api/news/stories/[storyId]/route.ts",
+    "app/newsStory/[storyId]/page.tsx",
+    "app/newsStory/page.tsx",
+    "app/sitemap.ts",
+    "components/chat/ChatLayout.tsx",
+    "hooks/useNewsRequestPolling.ts",
+    "hooks/useNewsStoryPolling.ts",
+    "hooks/useNotifications.ts",
+    "hooks/useStockResearchPolling.ts",
+    "inngest/apiMaintenance.ts",
+    "inngest/newsletterPipeline.ts",
+    "lib/auth.ts",
+    "lib/visibleTimeout.test.ts",
+    "lib/visibleTimeout.ts",
+    "repositories/user.ts",
+    "services/news/publicStoryCache.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 36,
+    "cache_creation_tokens": 71607,
+    "cache_read_tokens": 2657549,
+    "output_tokens": 23146,
+    "api_call_count": 16
+  }
+}
