@@ -71,6 +71,11 @@
  *   Outcome: story sentences linked to verified source passages (`StoryClaim`), and
  *   the story indexed for search (`SearchEmbedding`).
  *
+ * watchlistAlertsFunction (`watchlistAlerts.ts`)
+ *   Cron: weekdays 16:00 IST
+ *   Outcome: followed stocks that moved past a threshold explained (`PriceMove`) and
+ *   their followers notified.
+ *
  * generateVideoScriptFunction (`generateVideoScript.ts`)
  *   Event: `video/script.requested`
  *   Enqueue: `POST /api/news/stories/[storyId]/script` (creates queued `VideoScript`)
@@ -174,6 +179,7 @@ import { chatPotentialStoryTopicsFunction } from "./chatPotentialStoryTopicsPipe
 import { chatStoryPipelineFunction } from "./chatstoryPipeline";
 import { stockResearchPipelineFunction } from "./stockResearch/stockResearchPipeline";
 import { generateVideoScriptFunction } from "./generateVideoScript";
+import { watchlistAlertsFunction } from "./watchlistAlerts";
 import { storyReadyFunction } from "./storyReadyPipeline";
 import { apiMaintenanceFunction } from "./apiMaintenance";
 import { apiJobWebhookFunction } from "./apiWebhooks";
@@ -198,6 +204,7 @@ export const inngestFunctions = [
   stockResearchPipelineFunction,
   generateVideoScriptFunction,
   storyReadyFunction,
+  watchlistAlertsFunction,
   researchSourceDescriptionFunction,
   chatMessageEmbeddingFunction,
   chatPotentialStoryTopicsFunction,

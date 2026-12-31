@@ -1,10 +1,13 @@
+import { WatchlistSection } from "@/components/home/WatchlistSection";
 import { TrendingSection } from "@/components/landing/TrendingSection";
 import { getCachedTrendingStories } from "@/services/news/publicStoryCache";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import { Suspense } from "react";
 
 /** Signed-in home: the product, not the public story. */
-export async function NewslyDashboardPage() {
+export async function NewslyDashboardPage({ userId }: { userId: string | null }) {
   const trending = await getCachedTrendingStories().catch((error: unknown) => {
     console.error("[home] trending stories failed", error);
     return null;
@@ -31,6 +34,13 @@ export async function NewslyDashboardPage() {
           </Button>
         </div>
       </section>
+      {userId ? (
+        <div className="landing-section pt-8 pb-12">
+          <Suspense fallback={<Skeleton className="h-48 rounded-2xl" />}>
+            <WatchlistSection userId={userId} />
+          </Suspense>
+        </div>
+      ) : null}
       <TrendingSection stories={trending} />
     </main>
   );

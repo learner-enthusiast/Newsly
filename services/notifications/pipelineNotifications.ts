@@ -3,6 +3,7 @@ import {
   createNotification,
   type NotificationCreateInput,
 } from "@/repositories/notification";
+import { formatChange } from "@/services/watchlist/dayMove";
 
 const LOG_PREFIX = "[pipeline-notification]";
 
@@ -13,6 +14,7 @@ export const PIPELINE_NOTIFICATION_TYPES = {
   DEEP_DIVE_COMPLETED: "DEEP_DIVE_COMPLETED",
   CHAT_STORY_COMPLETED: "CHAT_STORY_COMPLETED",
   RESEARCH_FAILED: "RESEARCH_FAILED",
+  WATCHLIST_MOVE: "WATCHLIST_MOVE",
 } as const;
 
 export function newsStoryPagePath(storyId: string): string {
@@ -276,6 +278,28 @@ export function chatStoryFailedNotification(input: {
     dedupeKey: buildDedupeKey(
       `${PIPELINE_NOTIFICATION_TYPES.RESEARCH_FAILED}:chat-story`,
       input.storyId,
+    ),
+  };
+}
+
+export function watchlistMoveNotification(input: {
+  userId: string;
+  name: string;
+  instrumentKey: string;
+  tradingDate: string;
+  changePercent: number;
+  explanation: string | null;
+}) {
+  return {
+    userId: input.userId,
+    type: PIPELINE_NOTIFICATION_TYPES.WATCHLIST_MOVE,
+    title: `${input.name} ${formatChange(input.changePercent)}`,
+    message: input.explanation ?? "No published report explains the move yet.",
+    link: "/home#watchlist",
+    read: false as const,
+    dedupeKey: buildDedupeKey(
+      PIPELINE_NOTIFICATION_TYPES.WATCHLIST_MOVE,
+      `${input.instrumentKey}:${input.tradingDate}`,
     ),
   };
 }

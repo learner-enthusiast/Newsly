@@ -47,6 +47,7 @@ model User {
   apiJobs          ApiJob[]
   apiWebhookSecret ApiWebhookSecret?
   providerUsage    ProviderUsage[]
+  watchlistItems   WatchlistItem[]
 
   @@map("users")
 }

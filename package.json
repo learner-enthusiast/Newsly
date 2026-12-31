@@ -17,6 +17,7 @@
     "test:youtube-research": "node --import tsx --test services/news/youtubeResearch.test.ts",
     "test:story-votes": "node --import tsx --test services/news/storyVoteLogic.test.ts",
     "test:evidence": "node --import tsx --test services/evidence/evidence.test.ts",
+    "test:watchlist": "node --import tsx --test services/watchlist/watchlist.test.ts",
     "test:live": "node --import tsx --test lib/live/live.test.ts services/chat/chatMemory.test.ts",
     "test:search": "node --import tsx --test SERP/searchCache.test.ts services/search/search.test.ts",
     "search:backfill": "node --env-file=.env --import tsx scripts/backfillSearchIndex.ts",

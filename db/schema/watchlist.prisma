@@ -1,0 +1,37 @@
+/// A stock a user follows. Name and symbol are copied, so an instrument that drops
+/// out of the exchange file does not remove it from anyone's list.
+model WatchlistItem {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id")
+  instrumentKey    String   @map("instrument_key")
+  name             String
+  tradingSymbol    String   @map("trading_symbol")
+  /// Alert when the day's move, up or down, is at least this many percent.
+  thresholdPercent Float    @default(3) @map("threshold_percent")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, instrumentKey])
+  @@index([instrumentKey])
+  @@map("watchlist_items")
+}
+
+/// One stock's notable move on one trading day, explained once for all its followers.
+model PriceMove {
+  id            String   @id @default(uuid()) @db.Uuid
+  instrumentKey String   @map("instrument_key")
+  /// Trading day in India, "YYYY-MM-DD".
+  tradingDate   String   @map("trading_date")
+  previousClose Float    @map("previous_close")
+  lastPrice     Float    @map("last_price")
+  changePercent Float    @map("change_percent")
+  /// Null when no published report explains the move.
+  explanation   String?
+  /// `[{ title, url }]`, the reports the explanation cites.
+  sources       Json     @default("[]")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@unique([instrumentKey, tradingDate])
+  @@map("price_moves")
+}
