@@ -9,6 +9,7 @@ const MINUTE = 60_000;
 /** News goes stale fast; a video transcript never changes. */
 export const SEARCH_TTL_MS = {
   news: 15 * MINUTE,
+  finance: 15 * MINUTE,
   web: 30 * MINUTE,
   youtube: 6 * 60 * MINUTE,
   transcript: 7 * 24 * 60 * MINUTE,

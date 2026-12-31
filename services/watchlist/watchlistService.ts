@@ -14,10 +14,9 @@ import {
   listWatchlistItems,
   savePriceMove,
 } from "@/repositories/watchlist";
-import { getFullMarketQuotes } from "@/services/upstox/marketQuote";
-import type { UpstoxFullMarketQuote } from "@/services/upstox/types";
 import { dayMove, type DayMove } from "@/services/watchlist/dayMove";
 import { explainMove } from "@/services/watchlist/explainMove";
+import { quotesByInstrument } from "@/services/watchlist/quotes";
 import {
   MAX_WATCHLIST_ITEMS,
   moveSourcesSchema,
@@ -26,18 +25,6 @@ import {
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const WATCHABLE_SEGMENT = "NSE_EQ";
-
-/** Quotes by instrument key. The API keys its answer by symbol instead. */
-export async function quotesByInstrument(
-  instrumentKeys: string[],
-): Promise<Map<string, UpstoxFullMarketQuote>> {
-  const { data } = await getFullMarketQuotes(instrumentKeys);
-  return new Map(
-    Object.values(data ?? {}).flatMap((quote) =>
-      quote.instrument_token ? [[quote.instrument_token, quote] as const] : [],
-    ),
-  );
-}
 
 /** The user's stocks with today's price, when available, and why each last moved. */
 export async function getWatchlist(userId: string): Promise<WatchlistEntry[]> {

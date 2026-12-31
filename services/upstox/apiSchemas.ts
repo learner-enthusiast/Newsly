@@ -224,9 +224,7 @@ export const upstoxApiSchemas = {
   getCompetitors: {
     input: z.object({ isinOrInstrumentKey: z.string().min(1) }),
     output: successEnvelope(
-      z.object({
-        competitors: z.array(z.string()).optional(),
-      }),
+      z.array(z.object({ instrument_key: z.string().optional() }).passthrough()),
     ),
   },
   getFiiData: {

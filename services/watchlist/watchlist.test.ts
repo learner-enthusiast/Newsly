@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { dayMove, formatChange, tradedOn } from "./dayMove";
 import { citedExplanation } from "./citedExplanation";
+import { addDays } from "./addDays";
+import { notableHoldingChanges } from "@/services/stockData/parseCompanyData";
 
 describe("dayMove", () => {
   it("measures from the previous close, trusting the net change first", () => {
@@ -56,5 +58,29 @@ describe("citedExplanation", () => {
 
   it("has no explanation when nothing is cited", () => {
     assert.deepEqual(citedExplanation([], reports), { explanation: null, sources: [] });
+  });
+});
+
+describe("company alerts", () => {
+  it("adds calendar days across a year end", () => {
+    assert.equal(addDays("2026-12-30", 5), "2027-01-04");
+  });
+
+  it("reports only large changes by named holders", () => {
+    const row = (category: string, change: number | null) => ({
+      category,
+      label: category,
+      percent: 10,
+      change,
+    });
+    assert.deepEqual(
+      notableHoldingChanges([
+        row("promoters", -1),
+        row("fii", 0.9),
+        row("mutual_funds", null),
+        row("retail_and_other", 5),
+      ]).map((holding) => holding.category),
+      ["promoters"],
+    );
   });
 });

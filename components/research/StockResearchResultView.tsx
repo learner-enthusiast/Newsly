@@ -5,6 +5,7 @@ import {
   formatStockResearchDateTime,
   StockResearchRecentSidebar,
 } from "@/components/research/StockResearchRecentSidebar";
+import { CompanyPanel } from "@/components/stocks/CompanyPanel";
 import { LoadingLogLines } from "@/components/shared/LoadingLogLines";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -274,6 +275,17 @@ export function StockResearchResultView({
                   <RotateCcw data-icon="inline-start" />
                   Start a new research
                 </Link>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {research.instrumentKey && (research.assetType ?? "STOCK") === "STOCK" ? (
+            <Card>
+              <CardHeader className="border-b pb-3">
+                <CardTitle className="font-display text-lg">The company</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <CompanyPanel instrumentKey={research.instrumentKey} />
               </CardContent>
             </Card>
           ) : null}

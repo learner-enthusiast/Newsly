@@ -256,10 +256,14 @@ async function searchGoogleFinance<T = unknown>(
   responseSchema?: z.ZodType<T>,
   client = serpClient,
 ): Promise<T> {
-  return client.search(
-    { ...withRequiredQuery(params), engine: "google_finance" },
-    responseSchema,
-  );
+  const query = withRequiredQuery(params);
+  const payload = await cachedSearch({
+    tool: "serp.google_finance",
+    params: query,
+    ttlMs: SEARCH_TTL_MS.finance,
+    run: () => client.search({ ...query, engine: "google_finance" }),
+  });
+  return responseSchema ? responseSchema.parse(payload) : (payload as T);
 }
 
 async function searchGoogleNews<T = unknown>(

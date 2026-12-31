@@ -95,3 +95,24 @@ export function listPriceMovesSince(instrumentKeys: string[], tradingDate: strin
     orderBy: { tradingDate: "desc" },
   });
 }
+
+export async function listFollowers(instrumentKey: string): Promise<string[]> {
+  const rows = await prisma.watchlistItem.findMany({
+    where: { instrumentKey },
+    select: { userId: true },
+  });
+  return rows.map((row) => row.userId);
+}
+
+export async function findHoldingPeriod(instrumentKey: string): Promise<string | null> {
+  const row = await prisma.stockHoldingPeriod.findUnique({ where: { instrumentKey } });
+  return row?.period ?? null;
+}
+
+export function saveHoldingPeriod(instrumentKey: string, period: string) {
+  return prisma.stockHoldingPeriod.upsert({
+    where: { instrumentKey },
+    create: { instrumentKey, period },
+    update: { period },
+  });
+}

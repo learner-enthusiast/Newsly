@@ -10,6 +10,7 @@ import {
 import { serpAssetTerms } from "@/Agents/stockResearch/assetProfiles";
 import { serpEngines } from "@/SERP/index";
 import type { ResearchAssetType } from "@/services/stockResearch/stockResearchTypes";
+import { sharedInstrumentCall } from "@/services/stockData/sharedStockData";
 import { upstoxApis } from "@/services/upstox/index";
 import { todayIsoDateUtc } from "@/services/chat/researchPrompt";
 import { serpSearchWithLocationFallback } from "@/services/chat/serpApiLocation";
@@ -387,7 +388,19 @@ export async function executeStockResearchUpstoxTools(
     flags,
     toolKeys: UPSTOX_DETERMINER_TOOL_KEYS,
     instrument,
-    run: (tool) => runUpstoxTool(tool, instrument),
+    run: (tool) =>
+      sharedInstrumentCall({
+        tool,
+        isin: instrument.isin,
+        params: {
+          instrumentKey: instrument.instrumentKey,
+          underlying: underlyingInstrumentKey(instrument),
+          exchange: instrument.exchange,
+          expiry: expiryYmd(instrument),
+          date: todayIsoDateUtc(),
+        },
+        run: () => runUpstoxTool(tool, instrument),
+      }),
     resourceTypeForTool: (tool) => upstoxResourceType(tool),
   });
 }

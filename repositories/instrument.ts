@@ -304,6 +304,13 @@ export async function getInstrumentByKey(instrumentKey: string) {
   });
 }
 
+export function listInstrumentsByKeys(instrumentKeys: string[]) {
+  return prisma.instrument.findMany({
+    where: { instrumentKey: { in: instrumentKeys } },
+    select: { instrumentKey: true, name: true, shortName: true, tradingSymbol: true },
+  });
+}
+
 /** Symbol → key lookup ("RELIANCE" on NSE_EQ). Uses `idx_instruments_symbol`. */
 export async function findInstrumentsByTradingSymbol(
   input: InstrumentSymbolLookup,

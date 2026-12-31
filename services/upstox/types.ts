@@ -378,9 +378,9 @@ export type UpstoxShareHoldingsResponse = UpstoxSuccessEnvelope<
   UpstoxShareholdingCategory[]
 >;
 
-export type UpstoxCompetitorsResponse = UpstoxSuccessEnvelope<{
-  competitors?: string[];
-}>;
+export type UpstoxCompetitor = UpstoxCompanyProfile & { instrument_key?: string };
+
+export type UpstoxCompetitorsResponse = UpstoxSuccessEnvelope<UpstoxCompetitor[]>;
 
 /** News (`GET /v2/news`). */
 export type UpstoxNewsItem = {

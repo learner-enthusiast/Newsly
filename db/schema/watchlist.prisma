@@ -35,3 +35,13 @@ model PriceMove {
   @@unique([instrumentKey, tradingDate])
   @@map("price_moves")
 }
+
+/// The newest shareholding filing already reported for a stock.
+model StockHoldingPeriod {
+  instrumentKey String   @id @map("instrument_key")
+  /// As the data provider names it, "Mar 2026".
+  period        String
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("stock_holding_periods")
+}

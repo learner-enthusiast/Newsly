@@ -1934,6 +1934,8 @@ Deploy with `git push heroku main`. Nothing deploys or runs checks automatically
 - **Source checks** — Story sentences are linked to verified source passages after a briefing (`services/evidence`). Sentences without a verbatim passage stay unmarked, and older stories are checked on request.
 - **Search by meaning** — Stories and reports made before the search index need `pnpm search:backfill`; word search covers them without it.
 - **Watchlist alerts** — NSE equities only, once a day after the close, and only with a working `UPSTOX_ANALYTICS_TOKEN`.
+- **Company data** — `/api/stocks/company` and the watchlist calendar read Upstox fundamentals and one Google Finance search per company a week. Answers are shared by all users through `ToolCallCache` (`services/stockData/sharedStockData.ts`), so ratios, owners and corporate actions can be up to 12 hours old.
+- **Shareholding alerts** — the first filing seen for a stock is only remembered; followers hear about later ones that move a named holder by a point or more.
 - **Story retries** — A failed chat-origin story is not retried automatically; the user creates a new one.
 - **Unwired code** — `Script` model, `relevanceAgent`, `chatstorySimilarityQueryagent`.
 - **Single-host deployment** with Inngest dev mode; no horizontal scaling story in the repo.

@@ -3,6 +3,11 @@ import {
   createNotification,
   type NotificationCreateInput,
 } from "@/repositories/notification";
+import {
+  describeAction,
+  type CorporateAction,
+  type ShareHolding,
+} from "@/services/stockData/companyTypes";
 import { formatChange } from "@/services/watchlist/dayMove";
 
 const LOG_PREFIX = "[pipeline-notification]";
@@ -15,6 +20,8 @@ export const PIPELINE_NOTIFICATION_TYPES = {
   CHAT_STORY_COMPLETED: "CHAT_STORY_COMPLETED",
   RESEARCH_FAILED: "RESEARCH_FAILED",
   WATCHLIST_MOVE: "WATCHLIST_MOVE",
+  WATCHLIST_CORPORATE_ACTION: "WATCHLIST_CORPORATE_ACTION",
+  WATCHLIST_SHAREHOLDING: "WATCHLIST_SHAREHOLDING",
 } as const;
 
 export function newsStoryPagePath(storyId: string): string {
@@ -300,6 +307,61 @@ export function watchlistMoveNotification(input: {
     dedupeKey: buildDedupeKey(
       PIPELINE_NOTIFICATION_TYPES.WATCHLIST_MOVE,
       `${input.instrumentKey}:${input.tradingDate}`,
+    ),
+  };
+}
+
+const EX_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+export function corporateActionNotification(input: {
+  userId: string;
+  name: string;
+  instrumentKey: string;
+  action: CorporateAction;
+}) {
+  const { action } = input;
+  const day = EX_DATE_FORMAT.format(new Date(action.exDate));
+  return {
+    userId: input.userId,
+    type: PIPELINE_NOTIFICATION_TYPES.WATCHLIST_CORPORATE_ACTION,
+    title: `${input.name}: ${describeAction(action)}`,
+    message: `Ex-date ${day}. Only shares bought before then qualify.`,
+    link: "/home#watchlist",
+    read: false as const,
+    dedupeKey: buildDedupeKey(
+      PIPELINE_NOTIFICATION_TYPES.WATCHLIST_CORPORATE_ACTION,
+      `${input.instrumentKey}:${action.kind}:${action.exDate}`,
+    ),
+  };
+}
+
+export function shareHoldingNotification(input: {
+  userId: string;
+  name: string;
+  instrumentKey: string;
+  period: string;
+  changes: ShareHolding[];
+}) {
+  return {
+    userId: input.userId,
+    type: PIPELINE_NOTIFICATION_TYPES.WATCHLIST_SHAREHOLDING,
+    title: `${input.name}: ownership changed`,
+    message: `${input.period} filing. ${input.changes
+      .map(
+        ({ label, percent, change }) =>
+          `${label} now hold ${percent}%, ${change! > 0 ? "up" : "down"} ${Math.abs(change!)} points.`,
+      )
+      .join(" ")}`,
+    link: "/home#watchlist",
+    read: false as const,
+    dedupeKey: buildDedupeKey(
+      PIPELINE_NOTIFICATION_TYPES.WATCHLIST_SHAREHOLDING,
+      `${input.instrumentKey}:${input.period}`,
     ),
   };
 }

@@ -1,13 +1,15 @@
 "use client";
 
 import type { InstrumentSuggestion } from "@/app/api/instruments/suggest/route";
+import { WatchlistCalendar } from "@/components/home/WatchlistCalendar";
 import { StockSearch } from "@/components/research/StockSearch";
+import { CompanyPanel } from "@/components/stocks/CompanyPanel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatChange } from "@/services/watchlist/dayMove";
 import { THRESHOLD_CHOICES, type WatchlistEntry } from "@/services/watchlist/watchlistTypes";
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 
 const PRICE_FORMAT = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
@@ -79,7 +81,7 @@ export function Watchlist({ initialEntries }: { initialEntries: WatchlistEntry[]
           Watchlist
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          After the market closes, you hear about big moves and the reports that explain them.
+          After the market closes, you hear about big moves, new dividends and splits, and changes in who owns the company.
         </p>
       </div>
       <StockSearch key={searchKey} onSelect={follow} placeholder="Add a stock by name or symbol" />
@@ -105,6 +107,7 @@ export function Watchlist({ initialEntries }: { initialEntries: WatchlistEntry[]
           ))}
         </ul>
       ) : null}
+      <WatchlistCalendar instrumentKeys={entries.map((entry) => entry.instrumentKey)} />
     </section>
   );
 }
@@ -119,6 +122,8 @@ function WatchlistRow({
   onRemove: () => void;
 }) {
   const { move } = entry;
+  const [companyOpen, setCompanyOpen] = useState(false);
+  const companyId = useId();
   const choices = [...new Set([...THRESHOLD_CHOICES, entry.thresholdPercent])].sort(
     (a, b) => a - b,
   );
@@ -178,20 +183,40 @@ function WatchlistRow({
           ) : null}
         </div>
       ) : null}
-      <label className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-        Alert me at a move of
-        <select
-          value={entry.thresholdPercent}
-          onChange={(event) => onThreshold(Number(event.target.value))}
-          className="rounded-md border border-input bg-background px-1.5 py-1 text-foreground"
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <label className="flex items-center gap-1.5">
+          Alert me at a move of
+          <select
+            value={entry.thresholdPercent}
+            onChange={(event) => onThreshold(Number(event.target.value))}
+            className="rounded-md border border-input bg-background px-1.5 py-1 text-foreground"
+          >
+            {choices.map((percent) => (
+              <option key={percent} value={percent}>
+                {percent}%
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-expanded={companyOpen}
+          aria-controls={companyId}
+          onClick={() => setCompanyOpen((open) => !open)}
         >
-          {choices.map((percent) => (
-            <option key={percent} value={percent}>
-              {percent}%
-            </option>
-          ))}
-        </select>
-      </label>
+          {companyOpen ? "Hide company" : "Peers and owners"}
+        </Button>
+      </div>
+      <div id={companyId} hidden={!companyOpen}>
+        {companyOpen ? (
+          <CompanyPanel
+            instrumentKey={entry.instrumentKey}
+            className="mt-2 rounded-xl border border-border/60 p-3"
+          />
+        ) : null}
+      </div>
     </li>
   );
 }
