@@ -1,0 +1,36 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB569E9K1GJE2PE4CNFVV14V",
+  "strategy": "manual-commit",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "app/layout.tsx",
+    "components/chat/AssistantMessage.tsx",
+    "components/chat/ChatDeepDiveBanner.tsx",
+    "components/chat/ChatHistoryItem.tsx",
+    "components/chat/ChatNewsCard.tsx",
+    "components/chat/ChatWelcome.tsx",
+    "components/chat/KeyTakeaways.tsx",
+    "components/nav/ThemeToggle.tsx",
+    "components/providers/ThemeProvider.tsx",
+    "components/site-header.tsx",
+    "components/ui/button.tsx"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 0,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 0,
+    "output_tokens": 0,
+    "api_call_count": 0
+  }
+}
