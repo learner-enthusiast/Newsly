@@ -8,6 +8,12 @@
  *   kept by rank → Firecrawl ok/fail → cleaned → synthesized → returned
  */
 
+import {
+  briefingIdeas,
+  newsEvents,
+  relatedQuestions,
+  type NewsEvent,
+} from "@/services/searchExtras/searchExtras";
 import { runGaiOverviewSearchGeneratorAgent } from "@/Agents/news/GAIOverviewSearchGeneratorAgents";
 import { runNewsContentCleanerAgent } from "@/Agents/news/NewsContentCleanerAgent";
 import {
@@ -160,6 +166,7 @@ export function buildRegionLookup(
   const map = new Map(rows.map((row) => [urlIdentity(row.url), row.region]));
   return (url) => map.get(urlIdentity(url));
 }
+const MAX_BRIEFING_IDEAS = 6;
 /** Firecrawl a second batch only when the first leaves fewer than N + this. */
 const SCRAPE_BACKFILL_MARGIN = 1;
 
@@ -267,6 +274,9 @@ type TierSerpResult = {
   rawRows: number;
   calls: number;
   failedCalls: number;
+  events: NewsEvent[];
+  questions: string[];
+  ideas: string[];
 };
 
 async function searchTier(input: {
@@ -374,7 +384,16 @@ async function searchTier(input: {
   );
 
   const allPayloads = [...newsPayloads, ...searchPayloads, ...followUpPayloads];
+  // Most specific searches first: they ask about single events.
+  const webPayloads = [
+    ...followUpPayloads,
+    ...topicResults.map((row) => row.search),
+    ...tierResults.map((row) => row.search),
+  ];
   return {
+    events: newsEvents(newsPayloads),
+    questions: relatedQuestions(webPayloads),
+    ideas: briefingIdeas(webPayloads),
     articles: boosted.map((article) => ({ ...article, region: tier })),
     youtube: tierResults.map((row) => row.youtube),
     rawRows: allPayloads.reduce<number>((sum, payload) => sum + serpRowCount(payload), 0),
@@ -403,6 +422,12 @@ export async function discoverNewsCandidates(input: {
   articles: NormalizedArticleLink[];
   youtubeSerpPayload: { video_results: ReturnType<typeof extractTopYoutubeVideoResults> };
   funnel: NewsFunnel;
+  /** Events several outlets reported. */
+  events: NewsEvent[];
+  /** "People also ask" questions from every search. */
+  questions: string[];
+  /** Related searches worth a briefing of their own. */
+  ideas: string[];
 }> {
   const { config } = input;
   const log = input.log ?? (() => {});
@@ -484,6 +509,9 @@ export async function discoverNewsCandidates(input: {
   const serpFailed = serpByTier.reduce((sum, row) => sum + row.failedCalls, 0);
   const sources = feedsByTier.flatMap((row) => row.stats);
   return {
+    events: serpByTier.flatMap((row) => row.events),
+    questions: serpByTier.flatMap((row) => row.questions),
+    ideas: interleaveLists(serpByTier.map((row) => row.ideas)).slice(0, MAX_BRIEFING_IDEAS),
     articles: eligible,
     youtubeSerpPayload: {
       video_results: extractTopYoutubeVideoResults(youtubePayload, 10),

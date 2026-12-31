@@ -10,6 +10,7 @@ import {
   type ChatMessagesPageResponse,
   type SerializedChatMessageListItem,
 } from "@/services/chat/chatMessagePagination";
+import { readChatExtras } from "@/services/searchExtras/searchExtrasTypes";
 import { z } from "zod";
 
 const chatSessionIdSchema = z.uuid();
@@ -27,6 +28,7 @@ function serializeRow(row: {
   draftContent: string | null;
   isAStoryRequest: boolean;
   newsStoryId: string | null;
+  searchExtras: unknown;
 }): SerializedChatMessageListItem {
   return {
     id: row.id,
@@ -37,6 +39,7 @@ function serializeRow(row: {
     draftContent: row.draftContent,
     isAStoryRequest: row.isAStoryRequest,
     newsStoryId: row.newsStoryId,
+    extras: readChatExtras(row.searchExtras),
   };
 }
 

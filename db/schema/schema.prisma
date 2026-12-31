@@ -161,6 +161,8 @@ model NewsStory {
   newsSourceIds   String[]      @default([]) @map("news_source_ids") @db.Uuid
   imageUrl        String?       @map("image_url") @db.Text
   loadingLogs     String[]      @default([]) @map("loading_logs")
+  /// `StoryExtras`: other outlets' coverage and related questions from the search.
+  searchExtras    Json?         @map("search_extras")
 
   newsRequest       NewsRequest?    @relation(fields: [newsRequestId], references: [id], onDelete: Cascade)
   originChatSession ChatSession?    @relation("ChatStoryOrigin", fields: [chatSessionId], references: [id], onDelete: SetNull)
@@ -271,6 +273,8 @@ model ChatMessage {
   isRerunning     Boolean @default(false) @map("is_rerunning")
   /// Reply text so far while the assistant is still writing; null once `content` is final.
   draftContent    String? @map("draft_content") @db.Text
+  /// `ChatExtras`: follow-up questions and a fact card from the search.
+  searchExtras    Json?   @map("search_extras")
 
   chatSession ChatSession           @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
   embedding   ChatMessageEmbedding?

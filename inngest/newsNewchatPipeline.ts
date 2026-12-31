@@ -129,6 +129,7 @@ import {
 } from "@/repositories/researchSource";
 import {
   fetchAndNormalizeSerp,
+  type ChatSearchResearch,
   roleForChatModel,
 } from "@/services/chat/chatSerpResearch";
 import { enrichSelectedArticlesWithSerpImages } from "@/services/chat/enrichSelectedArticlesWithSerpImages";
@@ -136,7 +137,6 @@ import { runChatInstrumentResearch } from "@/services/chat/instrumentResearch";
 import type { ChatMarketData } from "@/services/chat/instrumentResearchTypes";
 import { resolveArticleImageUrl } from "@/services/news/articleImageUrl";
 import { scrapeUrlsWithFirecrawlRaw } from "@/services/firecrawl/scrapeUrls";
-import type { NormalizedSerpHit } from "@/services/chat/normalizeSerpResults";
 import { researchUrlKeysFromSources } from "@/services/chat/dedupeResearchArticles";
 import { mergeDirectFirecrawlTargets } from "@/services/chat/directUrlResearch";
 import { toJsonSafeStepOutput } from "@/services/news/normalizeArticles";
@@ -436,15 +436,15 @@ export const chatPipelineFunction = inngest.createFunction(
       const chatHistoryForModel = determinerStep.chatHistoryForModel;
 
       // Instrument / Upstox research runs in parallel with Serp.
-      const [serpHits, instrumentResearch] = await Promise.all([
-        step.run("fetch-and-normalize-serp", async () => {
+      const [search, instrumentResearch] = await Promise.all([
+        step.run("search-research", async () => {
           const elapsed = createStepTimer();
           if (determiner.useTools !== "yes" || determiner.calls.length === 0) {
             pipelineLog("fetch-and-normalize-serp", "skipped", {
               durationMs: elapsed(),
               reason: "no serp calls",
             });
-            return toJsonSafeStepOutput([] as NormalizedSerpHit[]);
+            return toJsonSafeStepOutput<ChatSearchResearch>({ hits: [], extras: null });
           }
 
           pipelineLog("fetch-and-normalize-serp", "start", {
@@ -456,7 +456,7 @@ export const chatPipelineFunction = inngest.createFunction(
           );
           pipelineLog("fetch-and-normalize-serp", "done", {
             durationMs: elapsed(),
-            hitCount: merged.length,
+            hitCount: merged.hits.length,
           });
           return toJsonSafeStepOutput(merged);
         }),
@@ -475,6 +475,7 @@ export const chatPipelineFunction = inngest.createFunction(
           return toJsonSafeStepOutput({ marketData: marketData as ChatMarketData | null });
         }),
       ]);
+      const serpHits = search.hits;
       const marketData = instrumentResearch.marketData;
 
       const [selectedArticles, preloadedSessionSources] = await Promise.all([
@@ -652,6 +653,7 @@ export const chatPipelineFunction = inngest.createFunction(
           const saved = await completeAssistantReply(
             assistantProgress.id,
             assistantMarkdown,
+            search.extras,
           );
           pipelineLog("save-assistant-message", "done", { id: saved.id });
           return toJsonSafeStepOutput({

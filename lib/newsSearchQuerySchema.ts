@@ -21,6 +21,8 @@ export const newsSearchQuerySchema = z.object({
       }),
     )
     .optional(),
+  /** Google's related searches, offered as the next briefing's focus. */
+  ideas: z.array(z.string()).optional(),
   /** Per-run candidate funnel (`NewsFunnel` from services/news/newsBriefingStages). */
   funnel: z
     .object({

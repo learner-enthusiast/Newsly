@@ -15,7 +15,8 @@ function outlet(row: Row): string | null {
  * its articles sit under `highlight` and `stories`. This lifts them out, so the
  * biggest stories are not lost. Each event's lead article keeps its place and gets
  * `coverage`, the number of outlets; the other articles follow all the leads, so
- * one event cannot crowd out the rest.
+ * one event cannot crowd out the rest. `event`, the lead's link, still says which
+ * articles belong together.
  */
 export function unpackNewsClusters(payload: unknown): unknown {
   if (!isRow(payload) || !Array.isArray(payload.news_results)) {
@@ -40,8 +41,9 @@ export function unpackNewsClusters(payload: unknown): unknown {
     );
     const [lead, ...rest] = articles;
     if (lead) {
-      leads.push({ ...lead, coverage: new Set(articles.map(outlet)).size });
-      others.push(...rest);
+      const event = lead.link;
+      leads.push({ ...lead, event, coverage: new Set(articles.map(outlet)).size });
+      others.push(...rest.map((article) => ({ ...article, event })));
     }
   }
   return { ...payload, news_results: [...leads, ...others] };

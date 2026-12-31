@@ -1,3 +1,5 @@
+import { chatExtras } from "@/services/searchExtras/searchExtras";
+import type { ChatExtras } from "@/services/searchExtras/searchExtrasTypes";
 import {
   sanitizeSerpToolInput,
   type ValidatedSerpToolCall,
@@ -34,6 +36,12 @@ export type SerpCallResult = {
   payload: unknown;
 };
 
+export type ChatSearchResearch = {
+  hits: NormalizedSerpHit[];
+  /** Follow-up questions and a fact card, when the search had them. */
+  extras: ChatExtras | null;
+};
+
 export async function fetchSerpPayloadsForCalls(
   calls: ValidatedSerpToolCall[],
 ): Promise<SerpCallResult[]> {
@@ -64,12 +72,15 @@ export function normalizeSerpCallResults(
 
 export async function fetchAndNormalizeSerp(
   calls: ValidatedSerpToolCall[],
-): Promise<NormalizedSerpHit[]> {
+): Promise<ChatSearchResearch> {
   if (calls.length === 0) {
-    return [];
+    return { hits: [], extras: null };
   }
   const results = await fetchSerpPayloadsForCalls(calls);
-  return normalizeSerpCallResults(results);
+  return {
+    hits: normalizeSerpCallResults(results),
+    extras: chatExtras(results.map((row) => row.payload)),
+  };
 }
 
 export function scrapeMarkdownFromFirecrawl(payload: unknown): string | null {

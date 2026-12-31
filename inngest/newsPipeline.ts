@@ -177,6 +177,7 @@ import {
   fetchYoutubeTranscriptsByVideoIds,
   selectYoutubeVideosForNewsResearch,
 } from "@/services/news/youtubeResearch";
+import { storyExtras } from "@/services/searchExtras/searchExtras";
 import { storyReadyEvents } from "@/inngest/storyReadyPipeline";
 import { readingSourcesLog } from "@/services/news/newsRequestProgress";
 import {
@@ -622,7 +623,11 @@ export const newsPipelineFunction = inngest.createFunction(
             ? (row.searchQuery as Record<string, unknown>)
             : {};
         await patchNewsRequest(newsRequest.id, {
-          searchQuery: newsSearchQuerySchema.parse({ ...existing, funnel }),
+          searchQuery: newsSearchQuerySchema.parse({
+            ...existing,
+            funnel,
+            ideas: serpBundle.ideas,
+          }),
         });
       });
 
@@ -707,6 +712,14 @@ export const newsPipelineFunction = inngest.createFunction(
             newsSourceIds: [],
             imageUrl: storyImageUrl,
             loadingLogs: ["Story added to your briefing."],
+            searchExtras: storyExtras(
+              {
+                title: story.title,
+                summary: story.summary,
+                sourceUrls: story.sources.map((source) => source.url),
+              },
+              serpBundle,
+            ),
           });
           if (primaryKey) {
             existingUrlKeys.add(primaryKey);

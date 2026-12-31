@@ -67,6 +67,7 @@ function MessageRow({
         content={message.content}
         createdAt={message.createdAt}
         storyCreation={inlineStoryCreation}
+        card={message.extras?.card}
         researchSourceImages={researchSourceImages}
       />
     );

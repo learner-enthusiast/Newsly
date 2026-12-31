@@ -91,8 +91,8 @@ describe("ratios, peers and facts", () => {
       knowledge_graph: {
         about: [
           {
-            description: { snippet: "A bank.", link },
-            info: [{ label: "CEO", value: "A. Person" }, { label: "Founded" }],
+            description: { snippet: "A bank.\nWorth more in 2023.", link },
+            info: [{ label: "CEO", value: "A. Person | B. Person | A. Person" }, { label: "Founded" }],
           },
         ],
       },
@@ -100,7 +100,7 @@ describe("ratios, peers and facts", () => {
     assert.deepEqual(parseCompanyFacts(payload("https://example.com/bank")), {
       description: "A bank.",
       sourceUrl: "https://example.com/bank",
-      facts: [{ label: "CEO", value: "A. Person" }],
+      facts: [{ label: "CEO", value: "A. Person, B. Person" }],
     });
     assert.equal(parseCompanyFacts(payload("javascript:alert(1)"))?.sourceUrl, null);
     assert.equal(parseCompanyFacts({}), null);

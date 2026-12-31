@@ -1935,6 +1935,7 @@ Deploy with `git push heroku main`. Nothing deploys or runs checks automatically
 - **Search by meaning** — Stories and reports made before the search index need `pnpm search:backfill`; word search covers them without it.
 - **Watchlist alerts** — NSE equities only, once a day after the close, and only with a working `UPSTOX_ANALYTICS_TOKEN`.
 - **Company data** — `/api/stocks/company` and the watchlist calendar read Upstox fundamentals and one Google Finance search per company a week. Answers are shared by all users through `ToolCallCache` (`services/stockData/sharedStockData.ts`), so ratios, owners and corporate actions can be up to 12 hours old.
+- **Search extras** — `services/searchExtras` saves what a search already returned: outlets that covered an event and "People also ask" questions on `NewsStory.searchExtras`, questions and a fact card on `ChatMessage.searchExtras`, and related searches as `ideas` in `NewsRequest.searchQuery`. No extra search is made, so a story whose searches had no matching question shows none. Stories added by a briefing refresh carry no extras.
 - **Shareholding alerts** — the first filing seen for a stock is only remembered; followers hear about later ones that move a named holder by a point or more.
 - **Story retries** — A failed chat-origin story is not retried automatically; the user creates a new one.
 - **Unwired code** — `Script` model, `relevanceAgent`, `chatstorySimilarityQueryagent`.

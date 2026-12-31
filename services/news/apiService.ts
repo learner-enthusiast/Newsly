@@ -1,3 +1,4 @@
+import { readStoryExtras } from "@/services/searchExtras/searchExtrasTypes";
 import { newsSearchQuerySchema } from "@/lib/newsSearchQuerySchema";
 import { inngest } from "@/clients/inngestClient";
 import { enqueueNewsRerunPipeline, NEWS_PIPELINE_EVENT } from "@/inngest";
@@ -168,6 +169,7 @@ function serializeNewsRequest(
     storyCount: config.storyCount,
     createdStoryCount,
     searchQueries: readSearchQueries(request.searchQuery),
+    ideas: newsSearchQuerySchema.safeParse(request.searchQuery).data?.ideas ?? [],
     categories: config.categories,
     customQuery: config.customQuery,
     language: config.language,
@@ -535,6 +537,7 @@ export async function getNewsStoryPageResult(
         ? serializeNewsRequest(bundle.newsRequest)
         : null,
     story,
+    extras: readStoryExtras(bundle.story.searchExtras),
     canViewFullBriefing: bundle.newsRequest
       ? viewerUserId === bundle.newsRequest.userId
       : ownerId != null && viewerUserId === ownerId,

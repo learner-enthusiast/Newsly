@@ -2,6 +2,7 @@
 
 import { ChatMarkdown } from "@/components/chat/ChatMarkdown";
 import { ChatNewsCard } from "@/components/chat/ChatNewsCard";
+import { KnowledgeFactCard } from "@/components/chat/KnowledgeFactCard";
 import { KeyTakeaways } from "@/components/chat/KeyTakeaways";
 import { PerspectiveCards } from "@/components/chat/PerspectiveCards";
 import { formatMessageTimestamp } from "@/services/chat/chatUiUtils";
@@ -13,6 +14,7 @@ import {
   type ResearchSourceImageLookup,
 } from "@/services/chat/chatResearchSourceImages";
 import type { ChatStoryCreationPayload } from "@/services/news/newsRequestTypes";
+import type { KnowledgeCard } from "@/services/searchExtras/searchExtrasTypes";
 import { Bot } from "lucide-react";
 
 type AssistantMessageProps = {
@@ -20,6 +22,7 @@ type AssistantMessageProps = {
   createdAt: string;
   storyCreation?: ChatStoryCreationPayload | null;
   researchSourceImages?: ResearchSourceImageLookup;
+  card?: KnowledgeCard | null;
   className?: string;
 };
 
@@ -28,6 +31,7 @@ export function AssistantMessage({
   createdAt,
   storyCreation = null,
   researchSourceImages = {},
+  card = null,
   className,
 }: AssistantMessageProps) {
   const parsed = parseAssistantMessage(content);
@@ -72,6 +76,8 @@ export function AssistantMessage({
             ))}
           </div>
         ) : null}
+
+        {card ? <KnowledgeFactCard card={card} /> : null}
 
         <KeyTakeaways items={parsed.takeaways} />
         <PerspectiveCards perspectives={parsed.perspectives} />

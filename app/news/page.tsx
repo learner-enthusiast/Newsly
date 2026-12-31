@@ -3,6 +3,7 @@
 import { MetroAutocomplete } from "@/components/news/MetroAutocomplete";
 import { useNewsMetroGeolocation } from "@/hooks/useNewsMetroGeolocation";
 import type { SerializedNewsMetro } from "@/services/news/metroLocation";
+import { BriefingIdeas } from "@/components/news/BriefingIdeas";
 import { NewsAdvancedOptionsCollapsible } from "@/components/news/NewsAdvancedOptionsCollapsible";
 import { NewsGenerateSidebar } from "@/components/news/NewsGenerateSidebar";
 import {
@@ -42,8 +43,8 @@ import {
   RefreshCw,
   Search,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState, type SubmitEvent } from "react";
 
 function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -70,7 +71,16 @@ const SCOPE_OPTIONS: Array<{ value: NewsScopeValue; label: string }> = [
 ];
 
 export default function NewsRequestPage() {
+  return (
+    <Suspense>
+      <NewsRequestForm />
+    </Suspense>
+  );
+}
+
+function NewsRequestForm() {
   const router = useRouter();
+  const focus = useSearchParams().get("focus")?.trim() ?? "";
   const [date, setDate] = useState(todayIsoDate);
   const [scope, setScope] = useState<NewsScopeValue>("local");
   const [location, setLocation] = useState("Hyderabad, Telangana, India");
@@ -85,11 +95,11 @@ export default function NewsRequestPage() {
   } = useNewsMetroGeolocation();
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [allTopics, setAllTopics] = useState(true);
-  const [customQuery, setCustomQuery] = useState("");
+  const [customQuery, setCustomQuery] = useState(focus);
   const [storyCount, setStoryCount] = useState(DEFAULT_STORY_COUNT);
   const [language, setLanguage] = useState("English");
   const [sourcesText, setSourcesText] = useState("");
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(focus !== "");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [recentRequests, setRecentRequests] = useState<SerializedNewsRequest[]>(
@@ -487,6 +497,15 @@ export default function NewsRequestPage() {
                   })}
                 </div>
               </div>
+
+              <BriefingIdeas
+                ideas={recentRequests.find((request) => request.ideas?.length)?.ideas ?? []}
+                title="Ideas from your last briefing"
+                onPick={(idea) => {
+                  setCustomQuery(idea);
+                  setAdvancedOpen(true);
+                }}
+              />
 
               <NewsAdvancedOptionsCollapsible
                 open={advancedOpen}

@@ -266,7 +266,7 @@ export const chatStoryPipelineFunction = inngest.createFunction(
       if (!gap.needsAdditionalSerp || gap.serpCalls.length === 0) {
         return toJsonSafeStepOutput([]);
       }
-      const hits = await fetchAndNormalizeChatSerpResearch({
+      const { hits } = await fetchAndNormalizeChatSerpResearch({
         calls: gap.serpCalls as ValidatedSerpToolCall[],
         researchPrompt: input.enhancedPrompt,
         useAiOverviewFollowUp: gap.useAiOverviewFollowUp,

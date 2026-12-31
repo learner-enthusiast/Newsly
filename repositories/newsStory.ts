@@ -1,4 +1,5 @@
 import { publishLive } from "@/lib/live/liveBus";
+import { storyExtrasSchema } from "@/services/searchExtras/searchExtrasTypes";
 import { z } from "zod";
 import { prisma } from "@/db";
 import type { PublishStatus } from "@/db/generated/client";
@@ -33,6 +34,10 @@ const newsStoryWriteSchema = z.object({
   newsSourceIds: z.array(newsSourceIdSchema).optional(),
   imageUrl: z.string().url().nullable().optional(),
   loadingLogs: z.array(z.string()).optional(),
+  /** Left empty when null. */
+  searchExtras: storyExtrasSchema
+    .nullish()
+    .transform((extras) => extras ?? undefined),
 });
 
 export const newsStorySourceUrlSchema = z.object({

@@ -1,3 +1,4 @@
+import type { StoryExtras } from "@/services/searchExtras/searchExtrasTypes";
 /** DB enum `NewsRequestStatus`: pending → in progress, success → completed, failed → failed. */
 export type NewsRequestStatus = "pending" | "failed" | "success";
 
@@ -41,6 +42,8 @@ export type SerializedNewsRequest = {
   completedAt: string | null;
   /** Stories actually created for this request. */
   createdStoryCount: number;
+  /** Related searches to start another briefing from. */
+  ideas?: string[];
   searchQueries: {
     news: string;
     search: string;
@@ -103,6 +106,8 @@ export type NewsRequestResultPayload = {
 export type NewsStoryPagePayload = {
   newsRequest: SerializedNewsRequest | null;
   story: SerializedNewsStory;
+  /** Coverage and questions from the search; absent when it found none. */
+  extras?: StoryExtras | null;
   canViewFullBriefing: boolean;
 };
 

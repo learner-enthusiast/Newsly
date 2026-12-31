@@ -3,6 +3,7 @@
 import { KeyTopicsSidebar } from "@/components/news/results/KeyTopicsSidebar";
 import { NewsRecentRequestsSidebar } from "@/components/news/results/NewsRecentRequestsSidebar";
 import { NewsRequestSummaryCard } from "@/components/news/results/NewsRequestSummaryCard";
+import { StoryCoverage } from "@/components/news/results/StoryCoverage";
 import { StoryEvidence } from "@/components/news/results/StoryEvidence";
 import { NewsStoryCard } from "@/components/news/results/NewsStoryCard";
 import { NewsStoryPageHeader } from "@/components/news/results/NewsStoryPageHeader";
@@ -17,6 +18,7 @@ import {
   shouldShowStoryEngagement,
 } from "@/components/news/results/NewsStoryStatusPanel";
 import { NewsStorySignInBanner } from "@/components/news/results/NewsStorySignInBanner";
+import { FollowUpQuestions } from "@/components/shared/FollowUpQuestions";
 import { Button } from "@/components/ui/button";
 import { CreateVideoScriptButton } from "@/components/videoScript/CreateVideoScriptButton";
 import {
@@ -40,7 +42,7 @@ type NewsStoryDetailViewProps = {
   deepDiveStoryId: string | null;
   votingStoryId: string | null;
   savingStoryId?: string | null;
-  onDeepDive: (storyId: string) => void;
+  onDeepDive: (storyId: string, question?: string) => void;
   onVote: (storyId: string, vote: "UP" | "DOWN") => Promise<void>;
   onSaveToggle?: (storyId: string, nextSaved: boolean) => Promise<void>;
   onPublish?: () => void;
@@ -220,6 +222,17 @@ export function NewsStoryDetailView({
               photoUploadBusy={photoUploadBusy}
               onUploadStoryPhoto={onUploadStoryPhoto}
               onStoryUpdated={onStoryUpdated}
+            />
+          ) : null}
+          {showFullBody && data.extras ? (
+            <StoryCoverage outlets={data.extras.coverage} />
+          ) : null}
+          {isSignedIn && showFullBody && data.extras ? (
+            <FollowUpQuestions
+              questions={data.extras.questions}
+              disabled={deepDiveStoryId !== null}
+              onAsk={(question) => onDeepDive(story.id, question)}
+              className="rounded-2xl border border-border/70 bg-card/90 px-4 py-3 shadow-paper sm:px-5"
             />
           ) : null}
           {isSignedIn && showFullBody ? (

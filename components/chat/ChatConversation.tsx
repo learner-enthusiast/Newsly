@@ -9,6 +9,7 @@ import { isAssistantRole } from "@/services/chat/chatUiUtils";
 import type { SerializedChatMessageListItem } from "@/services/chat/chatMessagePagination";
 import type { ResearchSourceImageLookup } from "@/services/chat/chatResearchSourceImages";
 import type { ChatStoryCreationPayload } from "@/services/news/newsRequestTypes";
+import { FollowUpQuestions } from "@/components/shared/FollowUpQuestions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { type RefObject, useMemo } from "react";
@@ -85,9 +86,19 @@ export function ChatConversation({
 
   const header = storyTitle ? <ChatDeepDiveBanner title={storyTitle} /> : null;
 
+  const lastMessage = messages.at(-1);
   const footer = (
     <>
       <ChatResearchProgressPanel messages={messages} status={status} />
+
+      {status === "ready" && lastMessage && isAssistantRole(lastMessage.role) ? (
+        <FollowUpQuestions
+          questions={lastMessage.extras?.questions ?? []}
+          disabled={composerDisabled}
+          onAsk={onPrompt}
+          className="pt-2 pl-11"
+        />
+      ) : null}
 
       {status === "failed" ? (
         <Card className="border-destructive/30 bg-destructive/5 p-4 text-sm">

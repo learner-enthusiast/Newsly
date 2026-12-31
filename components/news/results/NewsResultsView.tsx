@@ -1,5 +1,6 @@
 "use client";
 
+import { BriefingIdeas } from "@/components/news/BriefingIdeas";
 import {
   ALL_STORIES_TAB,
   filterStoriesByCategoryTab,
@@ -276,6 +277,7 @@ export function NewsResultsView({
                   />
                 ))}
               </div>
+              <BriefingIdeas ideas={request.ideas ?? []} title="Start another briefing on" />
             </>
           ) : null}
 

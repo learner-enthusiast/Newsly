@@ -164,6 +164,7 @@ import {
 } from "@/services/chat/dedupeResearchArticles";
 import { mergeDirectFirecrawlTargets } from "@/services/chat/directUrlResearch";
 import { roleForChatModel } from "@/services/chat/chatSerpResearch";
+import type { ChatSearchResearch } from "@/services/chat/chatSerpResearch";
 import { fetchAndNormalizeChatSerpResearch } from "@/services/chat/chatSerpWithAiOverview";
 import {
   fetchChatYoutubeEvidence,
@@ -181,7 +182,6 @@ import { resolveArticleImageUrl } from "@/services/news/articleImageUrl";
 import { scrapeAndCleanUrl } from "@/services/firecrawl/scrapeUrls";
 import {
   canonicalResearchUrl,
-  type NormalizedSerpHit,
 } from "@/services/chat/normalizeSerpResults";
 import {
   mapResearchSourceForChatModel,
@@ -637,7 +637,7 @@ export const messageChatPipelineFunction = inngest.createFunction(
             });
             return toJsonSafeStepOutput(ordered);
           }),
-          step.run("serp-research-branch", async () => {
+          step.run("search-research-branch", async () => {
             const elapsed = createStepTimer();
             pipelineLog("serp-research-branch", "start");
 
@@ -648,10 +648,10 @@ export const messageChatPipelineFunction = inngest.createFunction(
               pipelineLog("serp-research-branch", "skipped", {
                 durationMs: elapsed(),
               });
-              return toJsonSafeStepOutput([] as NormalizedSerpHit[]);
+              return toJsonSafeStepOutput<ChatSearchResearch>({ hits: [], extras: null });
             }
 
-            const hits = await fetchAndNormalizeChatSerpResearch({
+            const search = await fetchAndNormalizeChatSerpResearch({
               calls: determiner.calls as ValidatedSerpToolCall[],
               researchPrompt,
               useAiOverviewFollowUp: determiner.evidence.useAiOverviewFollowUp,
@@ -660,9 +660,9 @@ export const messageChatPipelineFunction = inngest.createFunction(
 
             pipelineLog("serp-research-branch", "done", {
               durationMs: elapsed(),
-              hitCount: hits.length,
+              hitCount: search.hits.length,
             });
-            return toJsonSafeStepOutput(hits);
+            return toJsonSafeStepOutput(search);
           }),
           step.run("youtube-research-branch", async () => {
             const elapsed = createStepTimer();
@@ -721,7 +721,7 @@ export const messageChatPipelineFunction = inngest.createFunction(
         ]);
 
       const existingResearchRows = vectorResearchBranch;
-      const serpHits = serpResearchBranch;
+      const serpHits = serpResearchBranch.hits;
       const youtubeEvidence = youtubeResearchBranch;
       const marketData = instrumentResearchBranch.marketData;
 
@@ -1087,7 +1087,11 @@ export const messageChatPipelineFunction = inngest.createFunction(
               id: again.id,
             });
             await appendChatMessageLoadingLog(again.id, "Reply generated.");
-            const saved = await completeAssistantReply(again.id, assistantMarkdown);
+            const saved = await completeAssistantReply(
+              again.id,
+              assistantMarkdown,
+              serpResearchBranch.extras,
+            );
             return toJsonSafeStepOutput({
               id: saved.id,
               role: saved.role,
@@ -1101,6 +1105,7 @@ export const messageChatPipelineFunction = inngest.createFunction(
             chatSessionId: input.chatSessionId,
             role: "agent",
             content: assistantMarkdown,
+            searchExtras: serpResearchBranch.extras,
             loadingLogs: ["Reply generated."],
           });
           pipelineLog("save-assistant-message", "done", { id: saved.id });

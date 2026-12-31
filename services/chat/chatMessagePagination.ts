@@ -1,3 +1,5 @@
+import type { ChatExtras } from "@/services/searchExtras/searchExtrasTypes";
+
 /** Default page size for chat message history (newest-first fetch, ascending in UI). */
 export const CHAT_MESSAGES_PAGE_SIZE = 10;
 
@@ -14,6 +16,8 @@ export type SerializedChatMessageListItem = {
   draftContent?: string | null;
   isAStoryRequest: boolean;
   newsStoryId: string | null;
+  /** Follow-up questions and a fact card from the search. */
+  extras?: ChatExtras | null;
 };
 
 export type ChatMessageListCursor = {

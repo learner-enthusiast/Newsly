@@ -9,8 +9,10 @@ import {
 import {
   CHAT_SERP_NUM,
   normalizeSerpCallResults,
+  type ChatSearchResearch,
   type SerpCallResult,
 } from "@/services/chat/chatSerpResearch";
+import { chatExtras } from "@/services/searchExtras/searchExtras";
 import { sanitizeSerpToolInput } from "@/Agents/chat/smallDeterminerAgent";
 import type { NormalizedSerpHit } from "@/services/chat/normalizeSerpResults";
 import {
@@ -91,9 +93,9 @@ export async function fetchAndNormalizeChatSerpResearch(input: {
   researchPrompt: string;
   useAiOverviewFollowUp: boolean;
   abortSignal?: AbortSignal;
-}): Promise<NormalizedSerpHit[]> {
+}): Promise<ChatSearchResearch> {
   if (input.calls.length === 0) {
-    return [];
+    return { hits: [], extras: null };
   }
 
   const initialResults = await fetchInitialSerpPayloads(
@@ -171,5 +173,8 @@ export async function fetchAndNormalizeChatSerpResearch(input: {
       ? followUpHitsFromPayloads(followUpPayloads)
       : [];
 
-  return mergeNormalizedSerpHits([...initialHits, ...followUpHits], 40);
+  return {
+    hits: mergeNormalizedSerpHits([...initialHits, ...followUpHits], 40),
+    extras: chatExtras([...initialResults.map((row) => row.payload), ...followUpPayloads]),
+  };
 }

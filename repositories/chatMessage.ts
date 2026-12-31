@@ -5,6 +5,7 @@ import {
   isChatAssistantProgressPlaceholder,
 } from "@/services/chat/chatAssistantProgress";
 import { publishLive } from "@/lib/live/liveBus";
+import { chatExtrasSchema, type ChatExtras } from "@/services/searchExtras/searchExtrasTypes";
 import { z } from "zod";
 import { prisma } from "@/db";
 
@@ -24,6 +25,10 @@ const chatMessageWriteSchema = z.object({
   newsStoryId: newsStoryIdSchema.nullable().optional(),
   isRerunning: z.boolean().optional(),
   draftContent: z.string().nullable().optional(),
+  /** Left empty when null. */
+  searchExtras: chatExtrasSchema
+    .nullish()
+    .transform((extras) => extras ?? undefined),
 });
 
 const chatMessagePutSchema = chatMessageWriteSchema.omit({ chatSessionId: true });
@@ -91,10 +96,18 @@ export async function saveAssistantReplyDraft(messageId: string, draft: string) 
 }
 
 /** Replace the progress placeholder with the final answer and index it for recall. */
-export async function completeAssistantReply(messageId: string, content: string) {
+export async function completeAssistantReply(
+  messageId: string,
+  content: string,
+  searchExtras?: ChatExtras | null,
+) {
   const saved = await prisma.chatMessage.update({
     where: { id: chatMessageIdSchema.parse(messageId) },
-    data: { content: z.string().min(1).parse(content), draftContent: null },
+    data: {
+      content: z.string().min(1).parse(content),
+      draftContent: null,
+      searchExtras: searchExtras ?? undefined,
+    },
   });
   indexChatMessage(saved);
   publishLive("chat", saved.chatSessionId);
@@ -200,6 +213,7 @@ export async function listChatMessagesCursorPage(input: {
       draftContent: true,
       isAStoryRequest: true,
       newsStoryId: true,
+      searchExtras: true,
     },
   });
 

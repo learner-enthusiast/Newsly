@@ -153,9 +153,12 @@ export function parseCompanyFacts(payload: unknown): CompanyFacts | null {
   const facts = rows(about.info).flatMap((row) => {
     const label = text(row.label);
     const value = text(row.value) ?? (typeof row.value === "number" ? String(row.value) : null);
-    return label && value ? [{ label, value }] : [];
+    // Google repeats names: "A. Person | B. Person | A. Person".
+    const names = [...new Set(value?.split(" | "))].join(", ");
+    return label && names ? [{ label, value: names }] : [];
   });
-  const snippet = text(description.snippet);
+  // Later paragraphs are old news and market values.
+  const snippet = text(text(description.snippet)?.split("\n")[0]);
   return snippet || facts.length > 0
     ? {
         description: snippet,

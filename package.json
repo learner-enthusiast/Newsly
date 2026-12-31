@@ -20,7 +20,7 @@
     "test:watchlist": "node --import tsx --test services/watchlist/watchlist.test.ts services/stockData/stockData.test.ts",
     "test:brief": "node --import tsx --test services/brief/brief.test.ts",
     "test:live": "node --import tsx --test lib/live/live.test.ts services/chat/chatMemory.test.ts",
-    "test:search": "node --import tsx --test SERP/searchCache.test.ts SERP/newsClusters.test.ts services/search/search.test.ts",
+    "test:search": "node --import tsx --test SERP/searchCache.test.ts SERP/newsClusters.test.ts services/search/search.test.ts services/searchExtras/searchExtras.test.ts",
     "search:backfill": "node --env-file=.env --import tsx scripts/backfillSearchIndex.ts",
     "test:news-generation": "node --import tsx --test services/news/newsGenerationRequest.test.ts services/news/newsSearchPlanning.test.ts services/news/newsRequestProgress.test.ts services/news/newsRequestPollingLogic.test.ts services/news/normalizeArticles.test.ts services/news/newsBriefingStages.test.ts",
     "test:newsletter": "node --import tsx --test services/newsletter/newsletterLifecycle.test.ts",
