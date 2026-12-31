@@ -1,0 +1,32 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB56M6ZSMR4YZH9TFRXQVQ89",
+  "strategy": "manual-commit",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "SERP/firecrawlFallback.ts",
+    "SERP/index.ts",
+    "SERP/searchCache.test.ts",
+    "SERP/searchCache.ts",
+    "clients/FireCrawlClient.ts",
+    "lib/usage/creditRules.ts",
+    "lib/usage/providerUsage.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 20,
+    "cache_creation_tokens": 82279,
+    "cache_read_tokens": 2519681,
+    "output_tokens": 26848,
+    "api_call_count": 10
+  }
+}
