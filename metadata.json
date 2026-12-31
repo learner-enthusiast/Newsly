@@ -1,0 +1,54 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB5A5J57X58CT0FXH3HVY7WQ",
+  "strategy": "manual-commit",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "SERP/index.ts",
+    "SERP/searchCache.ts",
+    "app/api/stocks/company/route.ts",
+    "app/api/watchlist/calendar/route.ts",
+    "components/home/Watchlist.tsx",
+    "components/home/WatchlistCalendar.tsx",
+    "components/research/StockResearchResultView.tsx",
+    "components/stocks/CompanyPanel.tsx",
+    "db/schema/migrations/20261231130000_stock_holding_periods/migration.sql",
+    "db/schema/watchlist.prisma",
+    "inngest/watchlistAlerts.ts",
+    "package.json",
+    "repositories/instrument.ts",
+    "repositories/watchlist.ts",
+    "services/notifications/pipelineNotifications.ts",
+    "services/stockData/companyData.ts",
+    "services/stockData/companyTypes.ts",
+    "services/stockData/parseCompanyData.ts",
+    "services/stockData/sharedStockData.ts",
+    "services/stockData/stockData.test.ts",
+    "services/stockResearch/executeStockResearchTools.ts",
+    "services/upstox/apiSchemas.ts",
+    "services/upstox/types.ts",
+    "services/watchlist/addDays.ts",
+    "services/watchlist/companyAlerts.ts",
+    "services/watchlist/quotes.ts",
+    "services/watchlist/watchlist.test.ts",
+    "services/watchlist/watchlistService.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 40,
+    "cache_creation_tokens": 340323,
+    "cache_read_tokens": 3781593,
+    "output_tokens": 48187,
+    "api_call_count": 18
+  }
+}

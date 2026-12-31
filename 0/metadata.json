@@ -1,0 +1,244 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB5A5J57X58CT0FXH3HVY7WQ",
+  "session_id": "f46aef8f-6408-493e-9d30-8dd774b6790c",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-31T05:46:39.752346064Z",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "SERP/index.ts",
+    "SERP/searchCache.ts",
+    "app/api/stocks/company/route.ts",
+    "app/api/watchlist/calendar/route.ts",
+    "components/home/Watchlist.tsx",
+    "components/home/WatchlistCalendar.tsx",
+    "components/research/StockResearchResultView.tsx",
+    "components/stocks/CompanyPanel.tsx",
+    "db/schema/migrations/20261231130000_stock_holding_periods/migration.sql",
+    "db/schema/watchlist.prisma",
+    "inngest/watchlistAlerts.ts",
+    "package.json",
+    "repositories/instrument.ts",
+    "repositories/watchlist.ts",
+    "services/notifications/pipelineNotifications.ts",
+    "services/stockData/companyData.ts",
+    "services/stockData/companyTypes.ts",
+    "services/stockData/parseCompanyData.ts",
+    "services/stockData/sharedStockData.ts",
+    "services/stockData/stockData.test.ts",
+    "services/stockResearch/executeStockResearchTools.ts",
+    "services/upstox/apiSchemas.ts",
+    "services/upstox/types.ts",
+    "services/watchlist/addDays.ts",
+    "services/watchlist/companyAlerts.ts",
+    "services/watchlist/quotes.ts",
+    "services/watchlist/watchlist.test.ts",
+    "services/watchlist/watchlistService.ts"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-6",
+  "turn_id": "5491da2ca410",
+  "checkpoint_transcript_start": 1952,
+  "transcript_lines_at_start": 1952,
+  "compact_transcript_start": 110,
+  "token_usage": {
+    "input_tokens": 40,
+    "cache_creation_tokens": 340323,
+    "cache_read_tokens": 3781593,
+    "output_tokens": 48187,
+    "api_call_count": 18
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01PifANtJgHTYLpNfXPkr8iL",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "gsap-react"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "3f7294cde1fb",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 230,
+        "end": 231,
+        "entry_ids": [
+          "708981bd-6424-46b5-8ac7-f8145bf029af"
+        ],
+        "tool_use_id": "toolu_01PifANtJgHTYLpNfXPkr8iL"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01PifANtJgHTYLpNfXPkr8iL"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: gsap-react",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_018uEizs1xgf4jbUdHarjbEv",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "gsap-scrolltrigger"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "3f7294cde1fb",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 234,
+        "end": 235,
+        "entry_ids": [
+          "e54d3db3-70ff-4001-9cca-9c75a64b2652"
+        ],
+        "tool_use_id": "toolu_018uEizs1xgf4jbUdHarjbEv"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_018uEizs1xgf4jbUdHarjbEv"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: gsap-scrolltrigger",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01RVD4bvH5U9yjV4Bb9pYKeL",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "inngest-realtime"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "3f7294cde1fb",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 238,
+        "end": 239,
+        "entry_ids": [
+          "4497433c-eabb-4195-b0f6-bc309473bd7f"
+        ],
+        "tool_use_id": "toolu_01RVD4bvH5U9yjV4Bb9pYKeL"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01RVD4bvH5U9yjV4Bb9pYKeL"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: inngest-realtime",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_014BZDkmRaR8TPiKv2yrXMUe",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "frontend-design"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "e7d7a9138586",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 1233,
+        "end": 1234,
+        "entry_ids": [
+          "626bf39d-99f5-4741-88e1-640f83ac283f"
+        ],
+        "tool_use_id": "toolu_014BZDkmRaR8TPiKv2yrXMUe"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_014BZDkmRaR8TPiKv2yrXMUe"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: frontend-design",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 2
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-12-31T05:46:39.103643674Z",
+    "agent_lines": 0,
+    "agent_removed": 0,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 42,
+    "total_committed": 2,
+    "total_lines_changed": 42,
+    "agent_percentage": 0,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 1352,
+      "user_lines_removed": 42,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0,
+      "user_added_per_file": {
+        "SERP/index.ts": 8,
+        "SERP/searchCache.ts": 1,
+        "app/api/stocks/company/route.ts": 40,
+        "app/api/watchlist/calendar/route.ts": 17,
+        "components/home/Watchlist.tsx": 40,
+        "components/home/WatchlistCalendar.tsx": 70,
+        "components/research/StockResearchResultView.tsx": 12,
+        "components/stocks/CompanyPanel.tsx": 254,
+        "db/schema/migrations/20261231130000_stock_holding_periods/migration.sql": 8,
+        "db/schema/watchlist.prisma": 10,
+        "inngest/watchlistAlerts.ts": 20,
+        "package.json": 1,
+        "repositories/instrument.ts": 7,
+        "repositories/watchlist.ts": 21,
+        "services/notifications/pipelineNotifications.ts": 62,
+        "services/stockData/companyData.ts": 147,
+        "services/stockData/companyTypes.ts": 66,
+        "services/stockData/parseCompanyData.ts": 166,
+        "services/stockData/sharedStockData.ts": 69,
+        "services/stockData/stockData.test.ts": 144,
+        "services/stockResearch/executeStockResearchTools.ts": 14,
+        "services/upstox/apiSchemas.ts": 1,
+        "services/upstox/types.ts": 3,
+        "services/watchlist/addDays.ts": 6,
+        "services/watchlist/companyAlerts.ts": 124,
+        "services/watchlist/quotes.ts": 14,
+        "services/watchlist/watchlist.test.ts": 26,
+        "services/watchlist/watchlistService.ts": 1
+      },
+      "user_removed_per_file": {
+        "SERP/index.ts": 4,
+        "components/home/Watchlist.tsx": 15,
+        "inngest/watchlistAlerts.ts": 1,
+        "package.json": 1,
+        "services/stockResearch/executeStockResearchTools.ts": 1,
+        "services/upstox/apiSchemas.ts": 3,
+        "services/upstox/types.ts": 3,
+        "services/watchlist/watchlistService.ts": 14
+      }
+    }
+  ]
+}

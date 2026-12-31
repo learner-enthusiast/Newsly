@@ -1,0 +1,16 @@
+<pasted_content id="f1ce">
+I'd start with the first two:
+1. Follow-up questions: Google's "People also ask" comes with your web searches and goes unused. It could become one-tap questions under stories and chat replies.
+2. Who is covering this: show the outlet count, logos and a first-reported timeline from the news clusters.
+3. Watchlist calendar: dividends, splits and other corporate actions from Upstox.
+4. Peer comparison and shareholding alerts: also from Upstox, which today only feeds single stock reports.
+5. Company fact cards: from Google's knowledge graph and Google Finance.
+6. Next briefing ideas: from Google's related searches.
+7. Shared stock data: reuse one stock's data across users to cut cost.
+</pasted_content id="f1ce">
+
+ cretae all the feaetures
+
+---
+
+keep on pushing the features in main for deploy
