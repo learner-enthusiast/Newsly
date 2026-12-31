@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB570RK57P3C6YAWDKB48P31",
+  "strategy": "manual-commit",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "Agents/news/StoryEvidenceAgent.ts",
+    "app/api/news/stories/[storyId]/evidence/route.ts",
+    "components/news/results/NewsStoryDetailView.tsx",
+    "components/news/results/StoryEvidence.tsx",
+    "db/schema/insights.prisma",
+    "db/schema/migrations/20261231090000_story_claims_and_updates/migration.sql",
+    "db/schema/schema.prisma",
+    "inngest/chatstoryPipeline.ts",
+    "inngest/index.ts",
+    "inngest/newsPipeline.ts",
+    "inngest/reRunPipeline.ts",
+    "inngest/storyReadyPipeline.ts",
+    "package.json",
+    "repositories/newsStoryUpdate.ts",
+    "services/evidence/evidence.test.ts",
+    "services/evidence/evidenceText.ts",
+    "services/evidence/evidenceTypes.ts",
+    "services/evidence/storyEvidence.ts",
+    "services/evidence/verifyEvidence.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 16,
+    "cache_creation_tokens": 62195,
+    "cache_read_tokens": 2547413,
+    "output_tokens": 38254,
+    "api_call_count": 8
+  }
+}
