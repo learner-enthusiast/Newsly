@@ -1,0 +1,30 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB589P77T7V7CC85Y9QRC3H6",
+  "strategy": "manual-commit",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "SERP/index.ts",
+    "SERP/newsClusters.test.ts",
+    "SERP/newsClusters.ts",
+    "package.json",
+    "services/news/normalizeArticles.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 26020,
+    "cache_read_tokens": 1240045,
+    "output_tokens": 6514,
+    "api_call_count": 4
+  }
+}
