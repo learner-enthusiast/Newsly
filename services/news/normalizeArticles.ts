@@ -8,6 +8,8 @@ const serpNewsItemSchema = z.looseObject({
   date: z.string().optional(),
   iso_date: z.string().optional(),
   published_at: z.string().optional(),
+  /** Outlets covering the event; see `unpackNewsClusters`. */
+  coverage: z.number().optional(),
   thumbnail: z.unknown().optional(),
   image: z.string().optional(),
   imageUrl: z.string().optional(),
@@ -57,6 +59,10 @@ export const SOURCE_TYPE_GOOGLE_SEARCH_AI_OVERVIEW =
   "google_search_ai_overview_follow_up";
 
 export const AI_OVERVIEW_FOLLOW_UP_SELECTION_WEIGHT = 1.4;
+
+/** Events this many outlets cover rank a little higher when importance is close. */
+const WIDE_COVERAGE = 3;
+export const WIDE_COVERAGE_SELECTION_WEIGHT = 1.2;
 
 export function wrapAiOverviewFollowUpSerpPayload(
   serpPayload: unknown,
@@ -171,7 +177,9 @@ function toLink(
     fromAiOverviewFollowUp: fromAiOverviewFollowUp || undefined,
     selectionWeight: fromAiOverviewFollowUp
       ? AI_OVERVIEW_FOLLOW_UP_SELECTION_WEIGHT
-      : undefined,
+      : (item.coverage ?? 0) >= WIDE_COVERAGE
+        ? WIDE_COVERAGE_SELECTION_WEIGHT
+        : undefined,
     imageUrl: serpImageUrl,
   });
   return parsed.success ? parsed.data : null;
@@ -507,6 +515,7 @@ function slimSerpNewsRow(row: unknown) {
     iso_date: item.iso_date,
     published_at: item.published_at,
     source: item.source,
+    coverage: item.coverage,
     thumbnail: item.thumbnail,
     image: item.image,
     imageUrl: item.imageUrl,

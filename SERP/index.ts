@@ -1,3 +1,4 @@
+import { unpackNewsClusters } from "@/SERP/newsClusters";
 import { serpClient, type SerpSearchParams } from "@/clients/serpCleint";
 import { firecrawlSearchFallback } from "@/SERP/firecrawlFallback";
 import { cachedSearch, SEARCH_TTL_MS } from "@/SERP/searchCache";
@@ -267,13 +268,14 @@ async function searchGoogleNews<T = unknown>(
   client = serpClient,
 ): Promise<T> {
   const query = withGoogleNewsParams(params);
-  const payload = await cachedSearch({
+  const response = await cachedSearch({
     tool: "serp.google_news",
     params: query,
     ttlMs: SEARCH_TTL_MS.news,
     run: () => client.search({ ...query, engine: "google_news" }),
     fallback: () => firecrawlSearchFallback("news", query),
   });
+  const payload = unpackNewsClusters(response);
   return responseSchema ? responseSchema.parse(payload) : (payload as T);
 }
 
