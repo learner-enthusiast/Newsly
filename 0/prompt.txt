@@ -1,0 +1,9 @@
+sign in and check
+
+---
+
+push the code for deploy
+
+---
+
+automatic github deploy is on
