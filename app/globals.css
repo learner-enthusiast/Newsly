@@ -1329,3 +1329,17 @@ body:has([data-landing-root]) [data-app-shell] {
 @keyframes landing-passage {
   from { opacity: 0; transform: translateY(-6px); }
 }
+
+/* A story's picture moves from its card to its page. */
+::view-transition-group(.story-picture) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

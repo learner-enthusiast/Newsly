@@ -3,6 +3,7 @@
 import { ChatMarkdown } from "@/components/chat/ChatMarkdown";
 import { NewsStorySources } from "@/components/news/results/NewsStorySources";
 import { NewsStoryVotes } from "@/components/news/results/NewsStoryVotes";
+import { StoryPictureTransition } from "@/components/news/StoryPictureTransition";
 import { NewsTakeaways } from "@/components/news/results/NewsTakeaways";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -200,33 +201,35 @@ export function NewsStoryCard({
 
       <div className="min-w-0 flex-1 space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row">
-          <div
-            className={cn(
-              "relative h-36 w-full shrink-0 overflow-hidden rounded-xl sm:h-28 sm:w-40",
-              !showStoryImage &&
-                "bg-linear-to-br from-muted via-accent/25 to-secondary",
-            )}
-            role={showStoryImage ? undefined : "img"}
-            aria-label={showStoryImage ? undefined : `${story.category} story`}
-          >
-            {showStoryImage && storyImageUrl ? (
-              /* eslint-disable-next-line @next/next/no-img-element -- publisher URLs */
-              <img
-                src={storyImageUrl}
-                alt={isPageHeading ? story.title : ""}
-                className="size-full object-cover"
-                loading={isPageHeading ? "eager" : "lazy"}
-                decoding="async"
-                onError={() => setFailedImageUrl(storyImageUrl)}
-              />
-            ) : (
-              <div className="absolute inset-0 flex items-end p-3">
-                <span className="text-xs font-medium text-foreground/70">
-                  {story.category}
-                </span>
-              </div>
-            )}
-          </div>
+          <StoryPictureTransition storyId={story.id}>
+            <div
+              className={cn(
+                "relative h-36 w-full shrink-0 overflow-hidden rounded-xl sm:h-28 sm:w-40",
+                !showStoryImage &&
+                  "bg-linear-to-br from-muted via-accent/25 to-secondary",
+              )}
+              role={showStoryImage ? undefined : "img"}
+              aria-label={showStoryImage ? undefined : `${story.category} story`}
+            >
+              {showStoryImage && storyImageUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element -- publisher URLs */
+                <img
+                  src={storyImageUrl}
+                  alt={isPageHeading ? story.title : ""}
+                  className="size-full object-cover"
+                  loading={isPageHeading ? "eager" : "lazy"}
+                  decoding="async"
+                  onError={() => setFailedImageUrl(storyImageUrl)}
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-end p-3">
+                  <span className="text-xs font-medium text-foreground/70">
+                    {story.category}
+                  </span>
+                </div>
+              )}
+            </div>
+          </StoryPictureTransition>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap gap-1.5">

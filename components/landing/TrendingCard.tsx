@@ -1,6 +1,7 @@
 "use client";
 
 import { categoryToneForTrending } from "@/components/landing/trendingUiUtils";
+import { StoryPictureTransition } from "@/components/news/StoryPictureTransition";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatRelativeTime } from "@/services/news/newsRequestDisplay";
@@ -81,36 +82,38 @@ export function TrendingCard({ story, className }: TrendingCardProps) {
           "group h-full overflow-hidden border-border/60 bg-card/95 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-editorial",
         )}
       >
-        <div
-          className={cn(
-            "relative mx-3 mt-3 aspect-[4/3] overflow-hidden rounded-xl",
-            !showStoryImage && "bg-linear-to-br",
-            !showStoryImage && story.categoryTone,
-          )}
-          role="img"
-          aria-label={`${story.category} story`}
-        >
-          {showStoryImage && storyImageUrl ? (
-            /* eslint-disable-next-line @next/next/no-img-element -- publisher URLs */
-            <img
-              src={storyImageUrl}
-              alt=""
-              className="size-full object-cover"
-              loading="lazy"
-              decoding="async"
-              onError={() => {
-                if (storyImageUrl) {
-                  setFailedImageUrl(storyImageUrl);
-                }
-              }}
-            />
-          ) : null}
-          {story.rank != null ? (
-            <span className="absolute top-2 left-2 z-10 flex size-8 items-center justify-center rounded-full bg-background/90 text-sm font-semibold shadow-sm">
-              {story.rank}
-            </span>
-          ) : null}
-        </div>
+        <StoryPictureTransition storyId={story.id}>
+          <div
+            className={cn(
+              "relative mx-3 mt-3 aspect-[4/3] overflow-hidden rounded-xl",
+              !showStoryImage && "bg-linear-to-br",
+              !showStoryImage && story.categoryTone,
+            )}
+            role="img"
+            aria-label={`${story.category} story`}
+          >
+            {showStoryImage && storyImageUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element -- publisher URLs */
+              <img
+                src={storyImageUrl}
+                alt=""
+                className="size-full object-cover"
+                loading="lazy"
+                decoding="async"
+                onError={() => {
+                  if (storyImageUrl) {
+                    setFailedImageUrl(storyImageUrl);
+                  }
+                }}
+              />
+            ) : null}
+            {story.rank != null ? (
+              <span className="absolute top-2 left-2 z-10 flex size-8 items-center justify-center rounded-full bg-background/90 text-sm font-semibold shadow-sm">
+                {story.rank}
+              </span>
+            ) : null}
+          </div>
+        </StoryPictureTransition>
         <CardHeader className="gap-2 pb-2">
           <div className="flex items-center justify-between gap-2">
             {categoryMarker}
