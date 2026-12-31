@@ -1,0 +1,39 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB56MABQ7VVA2QX63RCQNN05",
+  "strategy": "manual-commit",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "app/api/live/[kind]/[id]/route.ts",
+    "components/chat/ChatLayout.tsx",
+    "hooks/useNewsRequestPolling.ts",
+    "hooks/useNewsStoryPolling.ts",
+    "hooks/useStockResearchPolling.ts",
+    "lib/live/live.test.ts",
+    "lib/live/liveBus.ts",
+    "lib/live/liveStream.ts",
+    "lib/live/liveUpdates.ts",
+    "repositories/chatMessage.ts",
+    "repositories/newsRequest.ts",
+    "repositories/newsStory.ts",
+    "repositories/stockResearch.ts",
+    "services/live/liveFingerprint.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 2,
+    "cache_creation_tokens": 737,
+    "cache_read_tokens": 279013,
+    "output_tokens": 1879,
+    "api_call_count": 1
+  }
+}
