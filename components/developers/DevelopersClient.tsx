@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBanner } from "@/components/mascots/PageBanner";
 import { CreateApiKeyDialog } from "@/components/developers/CreateApiKeyDialog";
 import { WebhookSecretCard } from "@/components/developers/WebhookSecretCard";
 import { Badge } from "@/components/ui/badge";
@@ -158,32 +159,24 @@ export function DevelopersClient({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 md:px-8 md:py-12">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Badge variant={isPro ? "accent" : "outline"}>
-                {isPro ? "Pro plan" : "Free plan"}
-              </Badge>
-            </div>
-            <h1 className="font-display text-3xl tracking-tight">Developers</h1>
-            <p className="max-w-2xl text-muted-foreground">
-              REST API at{" "}
-              <code className="rounded bg-muted px-1 py-0.5 text-xs">/api/v1</code>
-              — same briefings, research, instruments and newsletters as the app.
-              Long work returns a job: poll{" "}
-              <code className="text-xs">GET /jobs/&#123;id&#125;</code> or use
-              webhooks. Full walkthroughs, endpoint map and troubleshooting are in
-              the docs.
-            </p>
-          </div>
-          <Link
-            href={DOCS_HREF}
-            className={buttonVariants({ variant: "outline" })}
-          >
+        <PageBanner
+          who="dabba"
+          className="mb-0"
+          title="Developers"
+          lead={
+            <>
+              The same briefings, research and newsletters as the app, over a REST API at{" "}
+              <code className="text-sm">/api/v1</code>. Long work returns a job: poll{" "}
+              <code className="text-sm">GET /jobs/&#123;id&#125;</code> or use webhooks.
+            </>
+          }
+        >
+          <Badge variant={isPro ? "accent" : "outline"}>{isPro ? "Pro plan" : "Free plan"}</Badge>
+          <Link href={DOCS_HREF} className={buttonVariants({ variant: "outline" })}>
             <BookOpen data-icon="inline-start" />
             API docs
           </Link>
-        </header>
+        </PageBanner>
 
         {isPro ? (
           <UsagePanel data={data} />

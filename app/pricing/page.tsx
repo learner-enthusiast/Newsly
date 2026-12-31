@@ -18,7 +18,6 @@ export default async function PricingPage() {
 
   return (
     <StaticMarketingPage
-      eyebrow="Plans"
       title="Free to start. Pro when you need more."
       lead="News generation takes research time — Pro unlocks extended workflows while you keep the same source-backed briefings and chat."
       className="max-w-4xl"

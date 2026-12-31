@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBanner } from "@/components/mascots/PageBanner";
 import { EtfSearch } from "@/components/research/EtfSearch";
 import {
   Card,
@@ -17,14 +18,13 @@ export function EtfResearchWorkspace() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 md:px-8 md:py-12">
-        <div className="flex flex-col gap-3">
-          <h1 className="font-display text-3xl tracking-tight">ETF research</h1>
-          <p className="text-muted-foreground">
-            Search and select an ETF. Deeper research tools will be added here
-            soon.
-          </p>
-        </div>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 md:px-8 md:py-12">
+        <PageBanner
+          who="bargad"
+          className="mb-0"
+          title="ETF research"
+          lead="Search for an ETF to see where it trades. Full reports will be added here soon."
+        />
 
         <EtfSearch
           onSelect={setSelectedEtf}

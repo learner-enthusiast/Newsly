@@ -1,15 +1,11 @@
 "use client";
 
-import { buttonVariants } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
+import { NavEntry, navEntryClass } from "@/components/nav/NavEntry";
 import { ProGatedSidebarLink } from "@/components/nav/ProGatedSidebarLink";
 import { SIGNED_IN_APP_NAV } from "@/components/nav/signedInAppNav";
 import {
   SIGNED_IN_NAV_EXTRA as SIDEBAR_EXTRA,
-  SIGNED_IN_NAV_ICONS as SIDEBAR_ICONS,
 } from "@/components/nav/appNavLinks";
-import { Home } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -23,23 +19,15 @@ export function NewsAppShell({ children }: NewsAppShellProps) {
 
   return (
     <div className="flex min-h-0 flex-1 bg-background">
-      <aside className="hidden w-56 shrink-0 flex-col border-r border-border/40 bg-card/40 lg:flex">
-        <Link
-          href="/news"
-          className="font-brand border-b border-border/40 px-4 py-4 text-xl leading-tight text-foreground"
-        >
-          Newsly
-        </Link>
+      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-border/40 bg-card/40 lg:flex">
         <div className="flex flex-col gap-1 p-3">
           {SIGNED_IN_APP_NAV.map((item) => {
-            const Icon = SIDEBAR_ICONS[item.href] ?? Home;
             const active = item.match(pathname);
             if (item.proOnly) {
               return (
                 <ProGatedSidebarLink
                   key={item.href}
                   item={item}
-                  icon={Icon}
                   active={active}
                 />
               );
@@ -48,72 +36,28 @@ export function NewsAppShell({ children }: NewsAppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={cn(
-                  buttonVariants({
-                    variant: active ? "secondary" : "ghost",
-                  }),
-                  "w-full justify-start",
-                  active && "bg-accent/35 font-medium",
-                )}
+                className={navEntryClass(active)}
               >
-                <Icon data-icon="inline-start" />
-                {item.label}
+                <NavEntry href={item.href} label={item.label} />
               </Link>
             );
           })}
           {SIDEBAR_EXTRA.map((item) => {
             const active = item.match(pathname);
-            const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={cn(
-                  buttonVariants({
-                    variant: active ? "secondary" : "ghost",
-                  }),
-                  "w-full justify-start",
-                  active && "bg-accent/35 font-medium",
-                )}
+                className={navEntryClass(active)}
               >
-                <Icon data-icon="inline-start" />
-                {item.label}
+                <NavEntry href={item.href} label={item.label} />
               </Link>
             );
           })}
         </div>
-        <div className="mt-auto border-t border-border/40 p-4">
-          <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-            <span>Search usage</span>
-            <span>—</span>
-          </div>
-          <Progress value={0} />
-          <p className="mt-2 text-xs text-muted-foreground">
-            SerpAPI searches this month
-          </p>
-        </div>
       </aside>
 
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-0">
-        <header className="flex shrink-0 items-center gap-3 px-4 pt-2 pb-0 max-sm:hidden md:px-6 lg:hidden">
-          <Link
-            href="/news"
-            className="font-brand text-xl whitespace-nowrap text-foreground"
-          >
-            Newsly
-          </Link>
-          {/* <div className="relative mx-auto hidden w-full max-w-xl lg:block">
-            <Search className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              readOnly
-              placeholder="Search your past news, topics, or ask anything…"
-              className="h-10 rounded-full bg-background pl-10"
-            />
-            <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline">
-              ⌘ K
-            </kbd>
-          </div> */}
-        </header>
         <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
           {children}
         </div>

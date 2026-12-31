@@ -21,7 +21,7 @@ const buttonVariants = cva(
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
         brand:
-          "h-12 gap-2 rounded-full border-transparent bg-foreground px-7 font-brand text-lg text-background hover:bg-foreground/90 has-data-[icon=inline-end]:pr-6 has-data-[icon=inline-start]:pl-6 [&_svg:not([class*='size-'])]:size-5",
+          "h-12 gap-2 rounded-full border-transparent bg-[#bf3b28] px-7 font-brand text-lg text-white hover:bg-[#a83120] has-data-[icon=inline-end]:pr-6 has-data-[icon=inline-start]:pl-6 [&_svg:not([class*='size-'])]:size-5",
         "brand-accent":
           "h-12 gap-2 rounded-full border-transparent bg-accent px-7 font-brand text-lg text-accent-foreground hover:bg-[color-mix(in_srgb,var(--accent),var(--foreground)_10%)] has-data-[icon=inline-end]:pr-6 has-data-[icon=inline-start]:pl-6 [&_svg:not([class*='size-'])]:size-5",
         sketch:

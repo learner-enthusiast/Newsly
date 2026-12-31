@@ -56,6 +56,7 @@ export function useStory(root: RefObject<HTMLElement | null>) {
 
         // Mina arrives, then leads the way as you start to scroll.
         gsap.from("[data-arrive]", { x: "-70vw", y: 140, rotation: -14, duration: 1.7, ease: "power3.out" });
+        gsap.from("[data-crew] > *", { y: 90, opacity: 0, duration: 0.7, stagger: 0.12, delay: 0.5, ease: "back.out(1.6)" });
         gsap.to("[data-lead]", {
           x: "24vw",
           y: "-26vh",

@@ -1,3 +1,4 @@
+import { Mascot } from "@/components/mascots/Mascot";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -14,6 +15,7 @@ export function StatusPage({
 }) {
   return (
     <main className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto bg-background px-4 py-16 text-center">
+      <Mascot who="mina" className="mb-6 w-36" />
       <h1 className="font-display text-3xl font-semibold tracking-tight text-balance">
         {title}
       </h1>

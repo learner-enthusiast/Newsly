@@ -39,7 +39,7 @@
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-dm-serif), ui-serif, Georgia, serif;
+  --font-display: var(--font-kalam), cursive;
   --font-handwritten: var(--font-caveat), ui-serif, cursive;
   --font-brand: var(--font-kalam), cursive;
   --shadow-paper: var(--elevation-paper);
@@ -55,14 +55,14 @@
 
 :root {
   /* Raw palette — use semantic tokens in components, not these hex values. */
-  --paper: #f7f3ea;
-  --paper-card: #faf7f0;
-  --paper-muted: #e9e3d8;
-  --ink: #171717;
-  --ink-muted: #68645d;
-  --ink-border: #272727;
+  --paper: #f1f8f8;
+  --paper-card: #fffdf7;
+  --paper-muted: #dcecef;
+  --ink: #17304a;
+  --ink-muted: #4c637a;
+  --ink-border: #7f9fb2;
   --festival-yellow: #f4c94f;
-  --input-wash: #d5cec1;
+  --input-wash: #b9d0d8;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -78,7 +78,7 @@
   --muted-foreground: var(--ink-muted);
   --accent: var(--festival-yellow);
   --accent-foreground: var(--ink);
-  --destructive: #9f3a2a;
+  --destructive: #a83120;
   --border: var(--ink-border);
   --input: var(--input-wash);
   --ring: var(--festival-yellow);
@@ -87,7 +87,7 @@
   --chart-3: var(--festival-yellow);
   --chart-4: var(--paper-muted);
   --chart-5: var(--input-wash);
-  --radius: 0.35rem;
+  --radius: 0.8rem;
   --sidebar: var(--paper-card);
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--ink);
@@ -96,47 +96,47 @@
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--ink-border);
   --sidebar-ring: var(--festival-yellow);
-  --elevation-paper: 0 1px 2px rgb(23 23 23 / 0.06);
-  --elevation-editorial: 1.5px 1.5px 0 0 var(--ink-border);
+  --elevation-paper: 0 1px 2px rgb(23 48 74 / 0.1);
+  --elevation-editorial: 0 2px 0 0 rgb(23 48 74 / 0.22);
   --scrollbar-track: color-mix(in srgb, var(--muted) 72%, var(--background));
   --scrollbar-thumb: color-mix(in srgb, var(--muted-foreground) 42%, var(--border));
   --scrollbar-thumb-hover: color-mix(in srgb, var(--accent) 45%, var(--muted-foreground));
 }
 
 .dark {
-  --background: #1a1814;
+  --background: #0f1b36;
   --foreground: var(--paper);
-  --card: #221f1a;
+  --card: #182848;
   --card-foreground: var(--paper);
-  --popover: #221f1a;
+  --popover: #182848;
   --popover-foreground: var(--paper);
   --primary: var(--paper);
   --primary-foreground: var(--ink);
-  --secondary: #2c2923;
+  --secondary: #223659;
   --secondary-foreground: var(--paper);
-  --muted: #2c2923;
-  --muted-foreground: #b8b3a8;
+  --muted: #223659;
+  --muted-foreground: #b4c4da;
   --accent: var(--festival-yellow);
   --accent-foreground: var(--ink);
   --destructive: #d46a5a;
-  --border: #f7f3ea;
-  --input: #3a362e;
+  --border: #6483b0;
+  --input: #38507c;
   --ring: var(--festival-yellow);
   --chart-1: var(--paper);
-  --chart-2: #b8b3a8;
+  --chart-2: #b4c4da;
   --chart-3: var(--festival-yellow);
-  --chart-4: #2c2923;
-  --chart-5: #3a362e;
-  --sidebar: #221f1a;
+  --chart-4: #223659;
+  --chart-5: #38507c;
+  --sidebar: #182848;
   --sidebar-foreground: var(--paper);
   --sidebar-primary: var(--festival-yellow);
   --sidebar-primary-foreground: var(--ink);
-  --sidebar-accent: #2c2923;
+  --sidebar-accent: #223659;
   --sidebar-accent-foreground: var(--paper);
-  --sidebar-border: #f7f3ea;
+  --sidebar-border: #6483b0;
   --sidebar-ring: var(--festival-yellow);
   --elevation-paper: 0 1px 2px rgb(0 0 0 / 0.28);
-  --elevation-editorial: 1.5px 1.5px 0 0 var(--paper);
+  --elevation-editorial: 0 2px 0 0 rgb(0 0 0 / 0.4);
   --scrollbar-track: color-mix(in srgb, var(--muted) 85%, var(--background));
   --scrollbar-thumb: color-mix(in srgb, var(--muted-foreground) 38%, var(--border));
   --scrollbar-thumb-hover: color-mix(in srgb, var(--accent) 55%, var(--muted-foreground));
@@ -1295,6 +1295,80 @@ body:has([data-landing-root]) [data-app-shell] {
     animation-name: mina-scarf;
     animation-duration: 1.3s;
   }
+  /* The rest of the cast. `--beat` puts neighbours out of step. */
+  .cast-sway,
+  .cast-crown,
+  .cast-tail,
+  .cast-fin,
+  .cast-cabin,
+  .cast-puff,
+  .cast-hop,
+  .cast-stamp,
+  .cast-pop,
+  .cast-lid {
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+    animation: cast-sway 3.4s ease-in-out var(--beat, 0s) infinite alternate;
+  }
+  .cast-crown {
+    transform-origin: 50% 100%;
+    animation-duration: 4.2s;
+  }
+  .cast-tail {
+    transform-origin: 100% 60%;
+    animation-name: cast-tail;
+    animation-duration: 2.2s;
+  }
+  .cast-fin {
+    transform-origin: 90% 10%;
+    animation-name: cast-tail;
+    animation-duration: 1.9s;
+  }
+  .cast-puff {
+    transform-origin: 50% 100%;
+    animation-name: cast-puff;
+    animation-duration: 2.6s;
+  }
+  .cast-hop {
+    transform-origin: 50% 100%;
+    animation-name: cast-hop;
+    animation-duration: 0.9s;
+  }
+  .cast-stamp {
+    transform-origin: 0% 50%;
+    animation-name: cast-stamp;
+    animation-duration: 0.9s;
+  }
+  .cast-pop {
+    animation-name: cast-pop;
+    animation-duration: 1.9s;
+  }
+  .cast-lid {
+    transform-origin: 0% 100%;
+    animation-name: cast-lid;
+    animation-duration: 1.9s;
+  }
+  .cast-spin {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: cast-spin 1.6s linear infinite;
+  }
+  /* Portraits in menus hold still until you point at their row. */
+  [data-still] * {
+    animation-play-state: paused;
+  }
+  .nav-entry:is(:hover, :focus-visible) [data-still] * {
+    animation-play-state: running;
+  }
+  .footer-friend:not(:hover, :focus-visible) svg * {
+    animation-play-state: paused;
+  }
+  .guide-arrive {
+    animation: guide-arrive 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .banner-cloud {
+    animation: banner-cloud 24s ease-in-out infinite alternate;
+  }
   .landing-passage {
     animation: landing-passage 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
@@ -1325,6 +1399,43 @@ body:has([data-landing-root]) [data-app-shell] {
 @keyframes mina-scarf {
   from { transform: rotate(-4deg); }
   to { transform: rotate(7deg) scaleX(1.05); }
+}
+@keyframes cast-sway {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+@keyframes cast-tail {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(9deg); }
+}
+@keyframes cast-puff {
+  from { transform: scale(0.82); }
+  to { transform: translateY(-8px) scale(1.06); }
+}
+@keyframes cast-hop {
+  from { transform: scale(1.04, 0.95); }
+  to { transform: translateY(-7px) scale(0.98, 1.03); }
+}
+@keyframes cast-stamp {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(14deg); }
+}
+@keyframes cast-pop {
+  from { transform: translateY(16px); }
+  to { transform: translateY(-4px); }
+}
+@keyframes cast-lid {
+  from { transform: rotate(-2deg); }
+  to { transform: translateY(-6px) rotate(-11deg); }
+}
+@keyframes cast-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes guide-arrive {
+  from { transform: translateY(70%) rotate(-14deg); }
+}
+@keyframes banner-cloud {
+  to { transform: translateX(-90px); }
 }
 @keyframes landing-passage {
   from { opacity: 0; transform: translateY(-6px); }

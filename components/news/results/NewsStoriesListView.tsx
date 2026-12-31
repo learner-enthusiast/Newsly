@@ -1,5 +1,7 @@
 "use client";
 
+import { MascotNote } from "@/components/mascots/MascotNote";
+import { PageBanner } from "@/components/mascots/PageBanner";
 import { NewsStoryCard } from "@/components/news/results/NewsStoryCard";
 import { NewsStorySignInBanner } from "@/components/news/results/NewsStorySignInBanner";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -341,14 +343,11 @@ export function NewsStoriesListView({
     return (
       <main className="min-h-0 flex-1 overflow-y-auto bg-background">
         <div className="mx-auto w-full max-w-4xl px-4 py-6 md:px-6 md:py-8">
-          <header className="mb-6 space-y-2">
-            <h1 className="font-display text-3xl font-semibold tracking-tight">
-              My stories
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Sign in to view stories you created from chat.
-            </p>
-          </header>
+          <PageBanner
+            who="genda"
+            title="My stories"
+            lead="Sign in to view stories you created from chat."
+          />
           <NewsStorySignInBanner redirectPath="/newsStory/saved" />
         </div>
       </main>
@@ -379,44 +378,28 @@ export function NewsStoriesListView({
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-background">
       <div className="mx-auto w-full max-w-4xl px-4 py-6 md:px-6 md:py-8">
-        <header className="mb-6 space-y-2">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="font-display text-3xl font-semibold tracking-tight">
-              {isSavedFeed
-                ? "My stories"
-                : isBookmarksFeed
-                  ? "Bookmarked stories"
-                  : "Community stories"}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {isSavedFeed
-                ? "Stories you created from chat—drafts and published."
-                : isBookmarksFeed
-                  ? "Community stories you saved for later."
-                  : "Top-voted briefings from Newsly, newest and most upvoted first."}
-            </p>
-            </div>
-            {isSignedIn ? (
-              <Link
-                href={
-                  isSavedFeed
-                    ? "/newsStory"
-                    : isBookmarksFeed
-                      ? "/newsStory/saved"
-                      : "/newsStory/saved"
-                }
-                className="text-sm font-medium text-primary hover:underline"
-              >
-                {isSavedFeed
-                  ? "Browse community stories"
-                  : isBookmarksFeed
-                    ? "View my stories"
-                    : "View my stories"}
-              </Link>
-            ) : null}
-          </div>
-        </header>
+        <PageBanner
+          who="genda"
+          title={
+            isSavedFeed ? "My stories" : isBookmarksFeed ? "Bookmarked stories" : "Community stories"
+          }
+          lead={
+            isSavedFeed
+              ? "Stories you created from chat, both drafts and published."
+              : isBookmarksFeed
+                ? "Community stories you saved for later."
+                : "Briefings from Newsly readers, newest and most upvoted first."
+          }
+        >
+          {isSignedIn ? (
+            <Link
+              href={isSavedFeed ? "/newsStory" : "/newsStory/saved"}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {isSavedFeed ? "Browse community stories" : "View my stories"}
+            </Link>
+          ) : null}
+        </PageBanner>
 
         {!isSignedIn && !isSavedFeed ? (
           <div className="mb-6">
@@ -429,13 +412,13 @@ export function NewsStoriesListView({
         ) : null}
 
         {data.stories.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <MascotNote who="genda">
             {isSavedFeed
               ? "You haven't created any stories from chat yet."
               : isBookmarksFeed
                 ? "You haven't bookmarked any stories yet. Browse community stories and tap Save."
                 : "No stories yet."}
-          </p>
+          </MascotNote>
         ) : (
           <div className="space-y-4">
             {data.stories.map((story, index) => (

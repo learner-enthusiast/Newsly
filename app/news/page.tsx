@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBanner } from "@/components/mascots/PageBanner";
 import { MetroAutocomplete } from "@/components/news/MetroAutocomplete";
 import { useNewsMetroGeolocation } from "@/hooks/useNewsMetroGeolocation";
 import type { SerializedNewsMetro } from "@/services/news/metroLocation";
@@ -305,26 +306,11 @@ function NewsRequestForm() {
   return (
     <div className="mx-auto grid w-full min-w-0 max-w-[1600px] grid-cols-1 gap-6 px-4 pt-3 pb-4 md:px-6 md:pb-6 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-start lg:pt-3 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
       <div className="min-w-0 max-w-full">
-        <div className="mb-5 flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>/</span>
-            <span>News</span>
-          </div>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="font-display text-3xl font-semibold tracking-tight">
-                Generate News
-              </h1>
-              <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-                Configure a daily news briefing. Pick date, scope, location, and
-                topics — then we search, verify sources, and synthesize stories.
-              </p>
-            </div>
-            <Badge variant="outline" className="hidden sm:inline-flex">
-              Newsly
-            </Badge>
-          </div>
-        </div>
+        <PageBanner
+          who="genda"
+          title="Generate news"
+          lead="Pick a date, a place and your topics. The Gendas search, sort the headlines, check the sources and write the stories."
+        />
 
         <Card className="min-w-0 max-w-full overflow-hidden">
           <form onSubmit={onSubmit} className="min-w-0">

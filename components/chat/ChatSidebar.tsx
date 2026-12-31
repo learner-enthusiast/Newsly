@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotNote } from "@/components/mascots/MascotNote";
 import { ChatHistoryItem } from "@/components/chat/ChatHistoryItem";
 import {
   groupChatSessionsByDate,
@@ -53,9 +54,7 @@ export function ChatSidebar({
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {groups.length === 0 ? (
-          <p className="px-2 py-3 text-sm text-muted-foreground">
-            No chats yet. Start a new conversation.
-          </p>
+          <MascotNote who="dabba">No chats yet. Start a new conversation.</MascotNote>
         ) : (
           groups.map((group) => (
             <div key={group.label} className="mb-4">

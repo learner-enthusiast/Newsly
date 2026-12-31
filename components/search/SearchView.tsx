@@ -1,5 +1,7 @@
 "use client";
 
+import { MascotNote } from "@/components/mascots/MascotNote";
+import { PageBanner } from "@/components/mascots/PageBanner";
 import { ChatMarkdown } from "@/components/chat/ChatMarkdown";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -90,14 +92,16 @@ export function SearchView({ query, signedIn }: { query: string; signedIn: boole
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-6 md:py-8">
-      <header>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Search</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {signedIn
+      <PageBanner
+        who="bargad"
+        className="mb-0"
+        title="Search"
+        lead={
+          signedIn
             ? "Community stories, plus your own chats, drafts and research reports."
-            : "Community stories. Sign in to search your chats and reports too."}
-        </p>
-      </header>
+            : "Community stories. Sign in to search your chats and reports too."
+        }
+      />
 
       <form onSubmit={submit} role="search" className="flex gap-2">
         <Input
@@ -132,9 +136,9 @@ export function SearchView({ query, signedIn }: { query: string; signedIn: boole
           </p>
         ) : results.state === "done" ? (
           results.data.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <MascotNote who="bargad">
               No matches for “{query}”. Try fewer or different words.
-            </p>
+            </MascotNote>
           ) : (
             <HitList hits={results.data} />
           )

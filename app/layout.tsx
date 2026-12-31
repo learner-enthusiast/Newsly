@@ -10,7 +10,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   fontBrand,
-  fontDisplay,
   fontHandwritten,
   fontMono,
   fontSans,
@@ -36,7 +35,6 @@ export default function RootLayout({
       className={cn(
         "h-full antialiased font-sans",
         fontSans.variable,
-        fontDisplay.variable,
         fontHandwritten.variable,
         fontBrand.variable,
         fontMono.variable,

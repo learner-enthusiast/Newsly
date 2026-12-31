@@ -6,6 +6,8 @@ import {
   SignUpButton,
   UserButton,
 } from "@clerk/nextjs";
+import { MinaPaint } from "@/components/landing/story/Mina";
+import { HeaderGuide } from "@/components/mascots/HeaderGuide";
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { MobileAppNav } from "@/components/nav/MobileAppNav";
@@ -16,6 +18,11 @@ import { Code, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const NAV_ACTIVE =
+  "rounded-full bg-[#fffaf0] px-2.5 py-1 text-sm font-semibold whitespace-nowrap text-[#17304a]";
+const NAV_IDLE =
+  "rounded-full px-2.5 py-1 text-sm whitespace-nowrap text-foreground transition-colors hover:bg-white/50 dark:hover:bg-white/15";
+
 export function SiteHeader() {
   const pathname = usePathname();
 
@@ -23,18 +30,24 @@ export function SiteHeader() {
   if (pathname === "/") return null;
 
   return (
-    <header className="sticky top-0 z-50 shrink-0 border-b border-border/20 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
-      <div className="landing-section flex items-center gap-3 py-3 max-sm:gap-1.5 max-sm:py-2 sm:gap-4 sm:py-4">
+    <header className="sticky top-0 z-50 shrink-0 bg-linear-to-b from-[#9fd5f0] to-[#d3edf5] text-[#17304a] dark:from-[#0f1c3d] dark:to-[#203765] dark:text-[#fff6e2]">
+      <MinaPaint />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden opacity-70 dark:opacity-10">
+        <img src="/landing/painted/v1/cloud-small.webp" alt="" className="banner-cloud absolute top-0 left-[38%] w-32 max-w-none" />
+        <img src="/landing/painted/v1/cloud-wide.webp" alt="" className="banner-cloud absolute top-3 right-[4%] w-56 max-w-none" />
+      </div>
+      <div className="landing-section relative flex items-center gap-3 py-2.5 max-sm:gap-2 max-sm:py-2 sm:gap-4">
         <Show when="signed-in">
           <MobileAppNav />
         </Show>
         <Link href="/" className="font-brand shrink-0 text-xl whitespace-nowrap text-foreground sm:text-2xl">
           Newsly
         </Link>
+        <HeaderGuide />
 
         <Show when="signed-in">
           <nav
-            className="hidden flex-1 items-center justify-center gap-5 md:flex"
+            className="hidden flex-1 items-center justify-center gap-1 xl:flex"
             aria-label="App"
           >
             {SIGNED_IN_APP_NAV.map((item) =>
@@ -43,6 +56,9 @@ export function SiteHeader() {
                   key={item.href}
                   item={item}
                   pathname={pathname}
+                  className="rounded-full px-2.5 py-1 whitespace-nowrap"
+                  activeClassName={NAV_ACTIVE}
+                  inactiveClassName={NAV_IDLE}
                 />
               ) : (
                 <Link
@@ -51,8 +67,8 @@ export function SiteHeader() {
                   aria-current={item.match(pathname) ? "page" : undefined}
                   className={
                     item.match(pathname)
-                      ? "text-sm font-medium text-foreground"
-                      : "text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      ? NAV_ACTIVE
+                      : NAV_IDLE
                   }
                 >
                   {item.label}
@@ -67,7 +83,7 @@ export function SiteHeader() {
             href="/search"
             aria-label="Search"
             aria-current={pathname === "/search" ? "page" : undefined}
-            className="inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
+            className="inline-flex size-9 items-center justify-center rounded-md transition-colors hover:bg-white/50 dark:hover:bg-white/15"
           >
             <Search className="size-4" aria-hidden />
           </Link>
@@ -76,7 +92,7 @@ export function SiteHeader() {
             <SignInButton mode="modal">
               <button
                 type="button"
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                className="text-sm font-medium hover:underline"
               >
                 Sign in
               </button>

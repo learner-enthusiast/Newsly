@@ -1,10 +1,11 @@
 "use client";
 
+import { MascotNote } from "@/components/mascots/MascotNote";
 import { VirtualizedNotificationList } from "@/components/notifications/VirtualizedNotificationList";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import type { SerializedNotification } from "@/services/notifications/notificationApiSchemas";
-import { BellOff, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 type NotificationPopoverProps = {
   notifications: SerializedNotification[];
@@ -54,10 +55,9 @@ export function NotificationPopover({
           {error}
         </div>
       ) : notifications.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-          <BellOff className="size-8 text-muted-foreground/70" aria-hidden />
-          <p className="text-sm text-muted-foreground">No notifications yet</p>
-        </div>
+        <MascotNote who="mina">
+          No notifications yet. Mina brings news about your watchlist and briefings here.
+        </MascotNote>
       ) : (
         <VirtualizedNotificationList
           notifications={notifications}

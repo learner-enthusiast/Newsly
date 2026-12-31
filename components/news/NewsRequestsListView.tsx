@@ -1,5 +1,7 @@
 "use client";
 
+import { MascotNote } from "@/components/mascots/MascotNote";
+import { PageBanner } from "@/components/mascots/PageBanner";
 import { NewsRequestDetailCard } from "@/components/news/NewsRequestDetailCard";
 import { prefersReducedMotion } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
@@ -97,23 +99,17 @@ export function NewsRequestsListView() {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col px-4 py-6 md:px-6">
-      <div className="mb-6 flex flex-col gap-3">
-        <Link
-          href="/news"
-          className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" />
-          Back to generate
-        </Link>
-        <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">
-            News requests
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Your briefings, newest first. Open a card to view stories.
-          </p>
-        </div>
-      </div>
+      <PageBanner
+        who="genda"
+        title="News requests"
+        lead="Your briefings, newest first. Open a card to view its stories."
+        above={
+          <Link href="/news" className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
+            <ArrowLeft className="size-3.5" />
+            Back to generate
+          </Link>
+        }
+      />
 
       {error ? (
         <p className="text-sm text-destructive" role="alert">
@@ -128,9 +124,7 @@ export function NewsRequestsListView() {
           <Skeleton className="h-40 w-full rounded-2xl" />
         </div>
       ) : data && data.newsRequests.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No news requests yet. Generate a briefing to see it here.
-        </p>
+        <MascotNote who="genda">No news requests yet. Generate a briefing to see it here.</MascotNote>
       ) : data ? (
         <div ref={listRef} className="flex flex-col gap-4">
           {data.newsRequests.map((request) => (

@@ -1,5 +1,7 @@
 "use client";
 
+import { MascotNote } from "@/components/mascots/MascotNote";
+import { PageBanner } from "@/components/mascots/PageBanner";
 import {
   formatStockResearchDateTime,
   stockResearchStatusDotClass,
@@ -77,23 +79,17 @@ export function StockResearchHistoryView({
 
   return (
     <main className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col px-4 py-6 md:px-6">
-      <div className="mb-6 flex flex-col gap-3">
-        <Link
-          href={asset.basePath}
-          className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" />
-          Back to {asset.title.toLowerCase()}
-        </Link>
-        <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">
-            {asset.title} history
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Your {asset.label} researches, newest first.
-          </p>
-        </div>
-      </div>
+      <PageBanner
+        who="bargad"
+        title={`${asset.title} history`}
+        lead={`Your ${asset.label} reports, newest first.`}
+        above={
+          <Link href={asset.basePath} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
+            <ArrowLeft className="size-3.5" />
+            Back to {asset.title.toLowerCase()}
+          </Link>
+        }
+      />
 
       {error ? (
         <p className="text-sm text-destructive" role="alert">
@@ -108,9 +104,9 @@ export function StockResearchHistoryView({
           <Skeleton className="h-24 w-full rounded-2xl" />
         </div>
       ) : data && data.stockResearches.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <MascotNote who="bargad">
           No {asset.label} researches yet. Pick one to start.
-        </p>
+        </MascotNote>
       ) : data ? (
         <ul
           className={cn(

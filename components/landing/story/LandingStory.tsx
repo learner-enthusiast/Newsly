@@ -1,5 +1,9 @@
 "use client";
 
+import { Bargad } from "@/components/mascots/Bargad";
+import { Dabba } from "@/components/mascots/Dabba";
+import { Gendas } from "@/components/mascots/Genda";
+import { Megha } from "@/components/mascots/Megha";
 import { LandingNavbar } from "@/components/landing/LandingNavbar";
 import { BriefingActions } from "@/components/landing/story/BriefingActions";
 import { CheckedStory } from "@/components/landing/story/CheckedStory";
@@ -25,7 +29,7 @@ const DROPPED_AT = [
   "top-[84%] right-[12%] rotate-6",
 ];
 
-/** The public landing page: one day with Mina, from the first headline to your inbox. */
+/** The public landing page: one day with Mina and her crew, from the first headline to your inbox. */
 export function LandingStory() {
   const root = useRef<HTMLElement>(null);
   useStory(root);
@@ -55,8 +59,14 @@ export function LandingStory() {
           </div>
           <div data-lead className="justify-self-center lg:justify-self-end">
             <div data-arrive>
-              <Mina pose="fly" className="w-[clamp(13rem,42vw,30rem)] max-lg:h-[34svh] max-lg:w-auto" />
+              <Mina pose="fly" className="w-[clamp(11rem,34vw,25rem)] max-lg:h-[25svh] max-lg:w-auto" />
             </div>
+          </div>
+          <div data-crew className="flex items-end justify-between gap-2 max-lg:mt-auto lg:col-span-2 lg:-mb-6">
+            <Bargad className="w-[24%] max-w-44" />
+            <Gendas className="mb-1 w-[27%] max-w-52" />
+            <Dabba className="mb-1 w-[15%] max-w-28" />
+            <Megha className="mb-[7%] w-[28%] max-w-60 lg:mb-10" />
           </div>
         </section>
 
@@ -66,7 +76,7 @@ export function LandingStory() {
               <div>
                 <h2 className={TITLE}>{RANK.title}</h2>
                 <p className={BODY}>{RANK.body}</p>
-                <Mina className="mt-6 hidden w-[clamp(11rem,24vw,19rem)] md:block" />
+                <Gendas className="mt-6 w-[clamp(9rem,28vw,23rem)]" />
               </div>
               <div data-stage className="relative flex min-h-[21rem] flex-col justify-center gap-5 sm:min-h-[32rem]">
                 <ul aria-hidden="true">
@@ -102,7 +112,7 @@ export function LandingStory() {
           <div className="md:order-2">
             <h2 className={TITLE}>{CHECK.title}</h2>
             <p className={BODY}>{CHECK.body}</p>
-            <Mina prop="glasses" flip className="mt-6 w-[clamp(9rem,24vw,19rem)] max-md:mx-auto" />
+            <Bargad className="mt-6 w-[clamp(11rem,28vw,23rem)] max-md:mx-auto" />
           </div>
           <CheckedStory />
         </section>
@@ -123,7 +133,7 @@ export function LandingStory() {
               </Alert>
             </div>
             <Report />
-            <Mina className="w-[clamp(10rem,22vw,17rem)] max-lg:mx-auto md:max-lg:col-span-2" />
+            <Dabba thinking className="w-[clamp(9rem,19vw,15rem)] max-lg:mx-auto md:max-lg:col-span-2" />
           </div>
           <Note>{ASK.note}</Note>
         </section>
@@ -143,7 +153,8 @@ export function LandingStory() {
               </div>
             </div>
             <div data-deliver className="justify-self-center">
-              <Mina prop="letter" className="w-[clamp(12rem,28vw,22rem)]" />
+              <Megha className="w-[clamp(17rem,42vw,34rem)]" />
+              <Mina prop="letter" className="mx-auto -mt-2 w-[clamp(7rem,13vw,10rem)]" />
             </div>
           </div>
         </section>

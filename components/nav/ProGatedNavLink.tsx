@@ -29,7 +29,7 @@ export function ProGatedNavLink({
     return (
       <span
         className={cn(
-          "text-sm text-muted-foreground/45",
+          "text-sm text-foreground/60",
           className,
         )}
         aria-hidden
@@ -43,7 +43,7 @@ export function ProGatedNavLink({
     return (
       <span
         className={cn(
-          "inline-flex cursor-not-allowed items-center gap-1.5 text-sm text-muted-foreground/45",
+          "inline-flex cursor-not-allowed items-center gap-1.5 text-sm text-foreground/60",
           className,
         )}
         aria-disabled

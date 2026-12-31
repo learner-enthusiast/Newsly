@@ -18,7 +18,6 @@ export function FeatureRequestPageContent() {
 
   return (
     <StaticMarketingPage
-      eyebrow="Product"
       title="Feature requests"
       lead="Newsly is built in the open. Tell us what would make research and briefings better for you."
       className="max-w-2xl"

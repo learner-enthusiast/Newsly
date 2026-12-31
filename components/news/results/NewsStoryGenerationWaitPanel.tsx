@@ -1,5 +1,6 @@
 "use client";
 
+import { Gendas } from "@/components/mascots/Genda";
 import { Spinner } from "@/components/ui/spinner";
 import {
   Card,
@@ -37,6 +38,7 @@ export function NewsStoryGenerationWaitPanel({
 
   return (
     <Card className="shadow-editorial">
+      <Gendas className="mx-auto w-52 pt-2" />
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-display text-xl">
           {catchingUp ? "Your story is ready" : "Preparing your story"}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Dabba } from "@/components/mascots/Dabba";
 import { LoadingLogLines } from "@/components/shared/LoadingLogLines";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -40,6 +41,7 @@ export function ChatMessageResearchWaitPanel({
     <Card size="sm" className="border-dashed shadow-sm">
       <CardHeader className="border-b pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
+          <Dabba thinking={!catchingUp} className="w-10 shrink-0" />
           {catchingUp ? "Research complete" : "Researching your question"}
           {progressBusy ? <Spinner className="text-primary" /> : null}
         </CardTitle>

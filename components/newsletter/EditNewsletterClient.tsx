@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBanner } from "@/components/mascots/PageBanner";
 import {
   NewsletterForm,
   toUpdatePayload,
@@ -163,28 +164,23 @@ export function EditNewsletterClient({
 
   return (
     <div className="mx-auto w-full min-h-0 max-w-6xl px-4 pt-4 pb-28 max-sm:pb-14 md:px-6 lg:pb-10">
-      <div className="mb-6 flex flex-col gap-1.5">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span>/</span>
-          <Link href="/newsletters" className="hover:text-foreground">
-            Newsletters
-          </Link>
-          <span>/</span>
-          <span className="text-foreground">Edit</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-3xl font-semibold tracking-tight">
-            {newsletter.name}
-          </h1>
-          <Badge variant={newsletter.isActive ? "secondary" : "outline"}>
-            {newsletter.isActive ? "Active" : "Paused"}
-          </Badge>
-        </div>
-        <p className="max-w-xl text-sm text-muted-foreground">
-          Changes apply from the next email. Changing the schedule moves the
-          next send.
-        </p>
-      </div>
+      <PageBanner
+        who="megha"
+        title={newsletter.name}
+        lead="Changes apply from the next email. Changing the schedule moves the next send."
+        above={
+          <>
+              <Link href="/newsletters" className="underline-offset-4 hover:underline">
+                Newsletters
+              </Link>{" "}
+              / Edit
+            </>
+        }
+      >
+        <Badge variant={newsletter.isActive ? "secondary" : "outline"}>
+          {newsletter.isActive ? "Active" : "Paused"}
+        </Badge>
+      </PageBanner>
 
       <NewsletterForm
         formId="edit-newsletter-form"

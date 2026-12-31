@@ -1,3 +1,5 @@
+import { MascotNote } from "@/components/mascots/MascotNote";
+import { PageBanner } from "@/components/mascots/PageBanner";
 import { VideoScriptCard } from "@/components/videoScript/VideoScriptCard";
 import { buttonVariants } from "@/components/ui/button";
 import { getAuthenticatedUser } from "@/lib/auth";
@@ -25,25 +27,18 @@ export default async function ScriptsPage() {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-background">
       <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-6 md:py-8">
-        <header className="mb-6 space-y-2">
-          <h1 className="font-display text-3xl font-semibold tracking-tight">
-            My video scripts
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Scripts you created from news stories, newest first. Open one to
-            see the script, fact sheet, visuals and publishing kit.
-          </p>
-        </header>
+        <PageBanner
+          who="genda"
+          title="My video scripts"
+          lead="Scripts you made from news stories, newest first. Each has a fact sheet, visuals and a publishing kit."
+        />
 
         {scripts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border/70 bg-card/40 px-4 py-10 text-center">
-            <p className="text-sm text-muted-foreground">
+            <MascotNote who="genda" className="py-2">
               No scripts yet. Open any story and choose{" "}
-              <span className="font-medium text-foreground">
-                Create video script
-              </span>
-              .
-            </p>
+              <span className="font-medium text-foreground">Create video script</span>.
+            </MascotNote>
             <Link
               href="/newsStory"
               className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4" })}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Gendas } from "@/components/mascots/Genda";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,6 +52,7 @@ export function NewsGenerationWaitPanel({
 
   return (
     <Card className="shadow-editorial">
+      <Gendas className="mx-auto w-52 pt-2" />
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-display text-xl">
           {catchingUp

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBanner } from "@/components/mascots/PageBanner";
 import { StockResearchRecentSidebar } from "@/components/research/StockResearchRecentSidebar";
 import { StockSearch } from "@/components/research/StockSearch";
 import {
@@ -119,39 +120,23 @@ export function StockResearchWorkspace({
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
       <div className="min-w-0 flex-1 lg:scroll-pane">
         <div className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-8 md:px-8 md:py-12">
-          <header className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="accent">
-                <Sparkles data-icon="inline-start" />
-                AI research · Pro
-              </Badge>
-              <Badge variant="outline">
-                <MapPin data-icon="inline-start" />
-                India only
-              </Badge>
-              <Badge variant="outline">{content.marketLabel}</Badge>
-            </div>
-            <h1 className="font-display text-3xl tracking-tight md:text-4xl">
-              {asset.title}
-            </h1>
-            <p className="max-w-2xl text-muted-foreground">
-              {asset.description}
-            </p>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center gap-1.5">
-                <Clock className="size-4" />
-                Ready in a few minutes
-              </li>
-              <li className="flex items-center gap-1.5">
-                <LineChart className="size-4" />
-                Live market data
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Link2 className="size-4" />
-                Every claim cited
-              </li>
-            </ul>
-          </header>
+          <PageBanner
+            who="bargad"
+            className="mb-0"
+            title={asset.title}
+            lead={
+              <>
+                <p>{asset.description}</p>
+                <p className="mt-2 font-medium">
+                  Ready in a few minutes, from live market data, with every claim cited.
+                </p>
+              </>
+            }
+          >
+            <Badge variant="accent">Pro</Badge>
+            <Badge variant="outline">India only</Badge>
+            <Badge variant="outline">{content.marketLabel}</Badge>
+          </PageBanner>
 
           <form onSubmit={onSubmit}>
             <Card>

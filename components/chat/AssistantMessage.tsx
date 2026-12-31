@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotFace } from "@/components/mascots/Mascot";
 import { ChatMarkdown } from "@/components/chat/ChatMarkdown";
 import { ChatNewsCard } from "@/components/chat/ChatNewsCard";
 import { KnowledgeFactCard } from "@/components/chat/KnowledgeFactCard";
@@ -15,7 +16,6 @@ import {
 } from "@/services/chat/chatResearchSourceImages";
 import type { ChatStoryCreationPayload } from "@/services/news/newsRequestTypes";
 import type { KnowledgeCard } from "@/services/searchExtras/searchExtrasTypes";
-import { Bot } from "lucide-react";
 
 type AssistantMessageProps = {
   content: string;
@@ -43,12 +43,7 @@ export function AssistantMessage({
       className={cn("flex w-full justify-start gap-3", className)}
       data-chat-message="assistant"
     >
-      <span
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fde2d2] dark:bg-[#c85d3f]/20 text-[#c85d3f]"
-        aria-hidden
-      >
-        <Bot className="size-4" />
-      </span>
+      <MascotFace who="dabba" className="size-9" />
       <div className="min-w-0 max-w-[min(100%,42rem)] flex-1 space-y-3">
         <div className="rounded-2xl rounded-bl-md border border-border/60 bg-card/95 px-4 py-3 text-sm leading-relaxed shadow-paper">
           {parsed.bodyMarkdown ? (

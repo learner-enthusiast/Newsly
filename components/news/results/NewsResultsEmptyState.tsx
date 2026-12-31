@@ -1,5 +1,6 @@
 "use client";
 
+import { Gendas } from "@/components/mascots/Genda";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,6 +14,7 @@ import Link from "next/link";
 export function NewsResultsEmptyState() {
   return (
     <Card className="border-dashed shadow-editorial">
+      <Gendas className="mx-auto w-44" />
       <CardHeader>
         <CardTitle className="font-display text-xl">No relevant stories found</CardTitle>
         <CardDescription>

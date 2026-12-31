@@ -1,6 +1,8 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { MascotNote } from "@/components/mascots/MascotNote";
+import { PageBanner } from "@/components/mascots/PageBanner";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
@@ -161,21 +163,15 @@ export default function NewslettersPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">Newsletters</h1>
-          <p className="text-sm text-muted-foreground">
-            Scheduled email digests using the same news pipeline as on-demand
-            briefings.
-          </p>
-        </div>
-        <Link
-          href="/newsletters/new"
-          className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm text-primary-foreground"
-        >
+      <PageBanner
+        who="megha"
+        title="Newsletters"
+        lead="Briefings that Megha flies to your inbox, on the days and times you choose."
+      >
+        <Link href="/newsletters/new" className={buttonVariants({ variant: "brand", size: "lg" })}>
           Create newsletter
         </Link>
-      </div>
+      </PageBanner>
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
@@ -184,12 +180,14 @@ export default function NewslettersPage() {
 
       {!loading && rows.length === 0 ? (
         <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            No newsletters yet.{" "}
-            <Link href="/newsletters/new" className="underline">
-              Create your first one
-            </Link>
-            .
+          <CardContent>
+            <MascotNote who="megha">
+              No newsletters yet.{" "}
+              <Link href="/newsletters/new" className="underline">
+                Create your first one
+              </Link>
+              .
+            </MascotNote>
           </CardContent>
         </Card>
       ) : null}

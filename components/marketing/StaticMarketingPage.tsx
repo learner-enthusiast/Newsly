@@ -1,11 +1,13 @@
 "use client";
 
+import { PageBanner } from "@/components/mascots/PageBanner";
+import { guideFor } from "@/lib/mascots/guide";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export type StaticMarketingPageProps = {
-  eyebrow?: string;
   title: string;
   lead?: string;
   children: ReactNode;
@@ -13,25 +15,17 @@ export type StaticMarketingPageProps = {
 };
 
 export function StaticMarketingPage({
-  eyebrow,
   title,
   lead,
   children,
   className,
 }: StaticMarketingPageProps) {
+  const pathname = usePathname();
   return (
     <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-background">
       <div className="landing-section py-10 sm:py-14 lg:py-16">
         <div className={cn("mx-auto max-w-2xl", className)}>
-          {eyebrow ? <p className="section-eyebrow">{eyebrow}</p> : null}
-          <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            {title}
-          </h1>
-          {lead ? (
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              {lead}
-            </p>
-          ) : null}
+          <PageBanner who={guideFor(pathname).mascot} title={title} lead={lead} />
           <div className="mt-10 space-y-6 text-[0.9375rem] leading-relaxed text-foreground/90">
             {children}
           </div>
