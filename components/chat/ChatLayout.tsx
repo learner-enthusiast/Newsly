@@ -1,6 +1,6 @@
 "use client";
 
-import { setVisibleTimeout } from "@/lib/visibleTimeout";
+import { createLiveUpdates } from "@/lib/live/liveUpdates";
 import { ChatComposer } from "@/components/chat/ChatComposer";
 import { ChatScrollToBottomFab } from "@/components/chat/ChatScrollToBottomFab";
 import { ChatConversation } from "@/components/chat/ChatConversation";
@@ -148,7 +148,7 @@ export function ChatLayout({
 
   useEffect(() => {
     let cancelled = false;
-    let cancelTimer: (() => void) | undefined;
+    const live = createLiveUpdates("chat", chatSessionId);
 
     async function pollDraft() {
       const messages = await refreshLatestPage();
@@ -156,7 +156,7 @@ export function ChatLayout({
         return;
       }
       if (hasReplyDraft(messages)) {
-        cancelTimer = setVisibleTimeout(pollDraft, DRAFT_POLL_MS);
+        live.next(pollDraft, DRAFT_POLL_MS);
       } else {
         void poll();
       }
@@ -175,9 +175,11 @@ export function ChatLayout({
           return;
         }
         if (hasReplyDraft(refreshedMessages)) {
-          cancelTimer = setVisibleTimeout(pollDraft, DRAFT_POLL_MS);
+          live.next(pollDraft, DRAFT_POLL_MS);
         } else if (shouldScheduleChatPoll(payload, refreshedMessages)) {
-          cancelTimer = setVisibleTimeout(poll, POLL_MS);
+          live.next(poll, POLL_MS);
+        } else {
+          live.stop();
         }
       } catch (pollError) {
         if (!cancelled) {
@@ -186,7 +188,7 @@ export function ChatLayout({
               ? pollError.message
               : "Failed to load chat",
           );
-          cancelTimer = setVisibleTimeout(poll, POLL_MS);
+          live.next(poll, POLL_MS);
         }
       }
     }
@@ -195,7 +197,7 @@ export function ChatLayout({
 
     return () => {
       cancelled = true;
-      cancelTimer?.();
+      live.stop();
     };
   }, [loadState, loadSessions, chatSessionId, shouldPoll, refreshLatestPage]);
 

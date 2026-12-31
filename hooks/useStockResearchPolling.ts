@@ -1,6 +1,6 @@
 "use client";
 
-import { setVisibleTimeout } from "@/lib/visibleTimeout";
+import { createLiveUpdates } from "@/lib/live/liveUpdates";
 import {
   isStockResearchInProgress,
   STOCK_RESEARCH_POLL_MS,
@@ -46,7 +46,7 @@ export function useStockResearchPolling(id: string | undefined) {
     const researchId: string = id;
     const abortController = new AbortController();
     let cancelled = false;
-    let cancelTimer: (() => void) | undefined;
+    const live = createLiveUpdates("research", researchId);
 
     async function poll() {
       if (cancelled) {
@@ -64,7 +64,9 @@ export function useStockResearchPolling(id: string | undefined) {
         setError(null);
         setPollWarning(null);
         if (isStockResearchInProgress(payload.stockResearch.status)) {
-          cancelTimer = setVisibleTimeout(poll, STOCK_RESEARCH_POLL_MS);
+          live.next(poll, STOCK_RESEARCH_POLL_MS);
+        } else {
+          live.stop();
         }
       } catch (pollError) {
         if (
@@ -80,7 +82,7 @@ export function useStockResearchPolling(id: string | undefined) {
         setPollWarning(
           "Connection issue — still checking your research in the background…",
         );
-        cancelTimer = setVisibleTimeout(poll, STOCK_RESEARCH_POLL_MS);
+        live.next(poll, STOCK_RESEARCH_POLL_MS);
       }
     }
 
@@ -88,7 +90,7 @@ export function useStockResearchPolling(id: string | undefined) {
     return () => {
       cancelled = true;
       abortController.abort();
-      cancelTimer?.();
+      live.stop();
     };
   }, [id]);
 

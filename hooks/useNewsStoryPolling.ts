@@ -1,6 +1,6 @@
 "use client";
 
-import { setVisibleTimeout } from "@/lib/visibleTimeout";
+import { createLiveUpdates } from "@/lib/live/liveUpdates";
 import {
   NEWS_STORY_POLL_MS,
   shouldPollNewsStory,
@@ -60,7 +60,7 @@ export function useNewsStoryPolling(
 
     const abortController = new AbortController();
     let cancelled = false;
-    let cancelTimer: (() => void) | undefined;
+    const live = createLiveUpdates("story", activeStoryId);
 
     async function poll() {
       if (cancelled) {
@@ -78,7 +78,9 @@ export function useNewsStoryPolling(
         setError(null);
         setData(payload);
         if (shouldPollNewsStory(payload.story)) {
-          cancelTimer = setVisibleTimeout(poll, NEWS_STORY_POLL_MS);
+          live.next(poll, NEWS_STORY_POLL_MS);
+        } else {
+          live.stop();
         }
       } catch (pollError) {
         if (cancelled) {
@@ -95,7 +97,7 @@ export function useNewsStoryPolling(
           return;
         }
         setPollWarning("Connection issue — still checking your story…");
-        cancelTimer = setVisibleTimeout(poll, NEWS_STORY_POLL_MS);
+        live.next(poll, NEWS_STORY_POLL_MS);
       }
     }
 
@@ -104,7 +106,7 @@ export function useNewsStoryPolling(
     return () => {
       cancelled = true;
       abortController.abort();
-      cancelTimer?.();
+      live.stop();
     };
   }, [storyId]);
 

@@ -4,6 +4,7 @@ import {
   CHAT_ASSISTANT_PROGRESS_PLACEHOLDER,
   isChatAssistantProgressPlaceholder,
 } from "@/services/chat/chatAssistantProgress";
+import { publishLive } from "@/lib/live/liveBus";
 import { z } from "zod";
 import { prisma } from "@/db";
 
@@ -40,12 +41,14 @@ export async function appendChatMessageLoadingLog(
   if (!trimmed) {
     return null;
   }
-  return prisma.chatMessage.update({
+  const saved = await prisma.chatMessage.update({
     where: { id: chatMessageIdSchema.parse(messageId) },
     data: {
       loadingLogs: { push: trimmed },
     },
   });
+  publishLive("chat", saved.chatSessionId);
+  return saved;
 }
 
 export async function createChatMessage(input: ChatMessageCreateInput) {
@@ -54,6 +57,7 @@ export async function createChatMessage(input: ChatMessageCreateInput) {
   });
 
   indexChatMessage(saved);
+  publishLive("chat", saved.chatSessionId);
   return saved;
 }
 
@@ -93,6 +97,7 @@ export async function completeAssistantReply(messageId: string, content: string)
     data: { content: z.string().min(1).parse(content), draftContent: null },
   });
   indexChatMessage(saved);
+  publishLive("chat", saved.chatSessionId);
   return saved;
 }
 
@@ -140,6 +145,15 @@ export async function listChatMessagesByChatSessionId(chatSessionId: string) {
   return prisma.chatMessage.findMany({
     where: { chatSessionId: chatSessionIdSchema.parse(chatSessionId) },
     orderBy: { createdAt: "asc" },
+  });
+}
+
+/** Messages by id, oldest first. Ids from another session are ignored. */
+export async function listChatMessagesByIds(chatSessionId: string, ids: string[]) {
+  return prisma.chatMessage.findMany({
+    where: { chatSessionId: chatSessionIdSchema.parse(chatSessionId), id: { in: ids } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true, role: true, content: true },
   });
 }
 

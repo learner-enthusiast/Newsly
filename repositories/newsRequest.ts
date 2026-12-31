@@ -1,3 +1,4 @@
+import { publishLive } from "@/lib/live/liveBus";
 import { z } from "zod";
 import { prisma } from "@/db";
 import { newsScopeSchema } from "@/lib/newsScope";
@@ -112,20 +113,24 @@ export async function putNewsRequest(id: string, input: NewsRequestPutInput) {
 }
 
 export async function patchNewsRequest(id: string, input: NewsRequestPatchInput) {
-  return prisma.newsRequest.update({
+  const saved = await prisma.newsRequest.update({
     where: { id: newsRequestIdSchema.parse(id) },
     data: newsRequestPatchSchema.parse(input),
   });
+  publishLive("news", saved.id);
+  return saved;
 }
 
 export async function setNewsRequestIsRerunning(
   id: string,
   isRerunning: boolean,
 ) {
-  return prisma.newsRequest.update({
+  const saved = await prisma.newsRequest.update({
     where: { id: newsRequestIdSchema.parse(id) },
     data: { isRerunning: z.boolean().parse(isRerunning) },
   });
+  publishLive("news", saved.id);
+  return saved;
 }
 
 export async function appendNewsRequestLoadingLog(id: string, message: string) {
@@ -133,12 +138,14 @@ export async function appendNewsRequestLoadingLog(id: string, message: string) {
   if (!trimmed) {
     return null;
   }
-  return prisma.newsRequest.update({
+  const saved = await prisma.newsRequest.update({
     where: { id: newsRequestIdSchema.parse(id) },
     data: {
       loadingLogs: { push: trimmed },
     },
   });
+  publishLive("news", saved.id);
+  return saved;
 }
 
 export async function listRecentNewsRequestsByUserId(

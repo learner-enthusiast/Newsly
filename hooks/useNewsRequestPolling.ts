@@ -1,6 +1,6 @@
 "use client";
 
-import { setVisibleTimeout } from "@/lib/visibleTimeout";
+import { createLiveUpdates } from "@/lib/live/liveUpdates";
 import {
   isFatalPollError,
   shouldScheduleNextPoll,
@@ -69,7 +69,7 @@ export function useNewsRequestPolling(newsRequestId: string | undefined) {
 
     const abortController = new AbortController();
     let cancelled = false;
-    let cancelTimer: (() => void) | undefined;
+    const live = createLiveUpdates("news", requestId);
 
     async function poll() {
       if (cancelled) {
@@ -92,7 +92,9 @@ export function useNewsRequestPolling(newsRequestId: string | undefined) {
             isRerunning: payload.newsRequest.isRerunning,
           })
         ) {
-          cancelTimer = setVisibleTimeout(poll, NEWS_REQUEST_POLL_MS);
+          live.next(poll, NEWS_REQUEST_POLL_MS);
+        } else {
+          live.stop();
         }
       } catch (pollError) {
         if (cancelled) {
@@ -113,7 +115,7 @@ export function useNewsRequestPolling(newsRequestId: string | undefined) {
         setPollWarning(
           "Connection issue — still checking your request in the background…",
         );
-        cancelTimer = setVisibleTimeout(poll, NEWS_REQUEST_POLL_MS);
+        live.next(poll, NEWS_REQUEST_POLL_MS);
       }
     }
 
@@ -122,7 +124,7 @@ export function useNewsRequestPolling(newsRequestId: string | undefined) {
     return () => {
       cancelled = true;
       abortController.abort();
-      cancelTimer?.();
+      live.stop();
     };
   }, [newsRequestId, pollEpoch]);
 

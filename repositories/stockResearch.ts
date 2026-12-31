@@ -1,5 +1,6 @@
 import type { Prisma } from "@/db/generated/client";
 import { Prisma as PrismaRuntime } from "@/db/generated/client";
+import { publishLive } from "@/lib/live/liveBus";
 import { z } from "zod";
 import { prisma } from "@/db";
 
@@ -145,12 +146,14 @@ export async function patchStockResearch(
   id: string,
   input: StockResearchPatchInput,
 ) {
-  return await prisma.stockResearch.update({
+  const saved = await prisma.stockResearch.update({
     where: { id: stockResearchIdSchema.parse(id) },
     data: toUpdateData(
       stockResearchPatchSchema.parse(input) as Prisma.StockResearchUpdateInput,
     ),
   });
+  publishLive("research", saved.id);
+  return saved;
 }
 
 export async function patchStockResearchForUser(
@@ -173,12 +176,14 @@ export async function appendStockResearchLoadingLog(
   if (!trimmed) {
     return null;
   }
-  return await prisma.stockResearch.update({
+  const saved = await prisma.stockResearch.update({
     where: { id: stockResearchIdSchema.parse(id) },
     data: {
       loadingLogs: { push: trimmed },
     },
   });
+  publishLive("research", saved.id);
+  return saved;
 }
 
 /** Replace the full progress log (e.g. pipeline rerun reset). */
@@ -187,10 +192,12 @@ export async function setStockResearchLoadingLogs(
   loadingLogs: string[],
 ) {
   const parsed = z.array(z.string()).parse(loadingLogs);
-  return await prisma.stockResearch.update({
+  const saved = await prisma.stockResearch.update({
     where: { id: stockResearchIdSchema.parse(id) },
     data: { loadingLogs: parsed },
   });
+  publishLive("research", saved.id);
+  return saved;
 }
 
 /** Mark run start: increments runCount and sets status RUNNING or RERUNNING. */

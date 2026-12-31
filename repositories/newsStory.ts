@@ -1,3 +1,4 @@
+import { publishLive } from "@/lib/live/liveBus";
 import { z } from "zod";
 import { prisma } from "@/db";
 import type { PublishStatus } from "@/db/generated/client";
@@ -111,12 +112,14 @@ export async function appendNewsStoryLoadingLog(
   if (!trimmed) {
     return null;
   }
-  return prisma.newsStory.update({
+  const saved = await prisma.newsStory.update({
     where: { id: newsStoryIdSchema.parse(storyId) },
     data: {
       loadingLogs: { push: trimmed },
     },
   });
+  publishLive("story", saved.id);
+  return saved;
 }
 
 /** @deprecated alias */
@@ -693,10 +696,12 @@ export async function putNewsStory(id: string, input: NewsStoryPutInput) {
 }
 
 export async function patchNewsStory(id: string, input: NewsStoryPatchInput) {
-  return prisma.newsStory.update({
+  const saved = await prisma.newsStory.update({
     where: { id: newsStoryIdSchema.parse(id) },
     data: newsStoryPatchSchema.parse(input),
   });
+  publishLive("story", saved.id);
+  return saved;
 }
 
 export async function deleteNewsStory(id: string) {
