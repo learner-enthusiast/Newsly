@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersReducedMotion } from "@/lib/motion";
 import { AssistantMessage } from "@/components/chat/AssistantMessage";
 import { UserMessage } from "@/components/chat/UserMessage";
 import { isOptimisticMessageId } from "@/services/chat/chatOptimisticUi";
@@ -10,7 +11,6 @@ import { isAssistantRole } from "@/services/chat/chatUiUtils";
 import type { ResearchSourceImageLookup } from "@/services/chat/chatResearchSourceImages";
 import type { ChatStoryCreationPayload } from "@/services/news/newsRequestTypes";
 import {
-  prefersReducedMotion,
   scrollElementToBottom,
   type ScrollToBottomMode,
 } from "@/components/chat/useChatMotion";

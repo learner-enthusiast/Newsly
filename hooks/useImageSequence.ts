@@ -56,7 +56,6 @@ export function useImageSequence() {
   const container = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const poster = useRef<HTMLImageElement>(null);
-  const [progress, setProgress] = useState(0);
   const [canvasLive, setCanvasLive] = useState(false);
   const generation = useRef(0);
 
@@ -195,7 +194,6 @@ export function useImageSequence() {
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       const p = Math.min(1, Math.max(0, window.scrollY / span));
-      setProgress(p);
       if (!bitmaps[0] && total === 0) return;
 
       const target = total > 1 ? p * (total - 1) : 0;
@@ -325,7 +323,6 @@ export function useImageSequence() {
     containerRef: container,
     canvasRef: canvas,
     posterRef: poster,
-    progress,
     canvasLive,
   };
 }

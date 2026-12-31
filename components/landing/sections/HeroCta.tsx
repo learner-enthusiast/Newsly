@@ -25,14 +25,13 @@ const ctaContent = (
   </>
 );
 
-export const HeroCta = memo(function HeroCta({ opacity }: HeroSectionProps) {
-  const visible = opacity > 0.3;
+export const HeroCta = memo(function HeroCta({ active, visible }: HeroSectionProps) {
   const { isSignedIn } = useAuth();
 
   return (
     <section
-      className="absolute inset-0 flex items-center justify-end px-6 sm:px-8 md:px-20 lg:px-32"
-      {...sectionAttrs(opacity)}
+      className="absolute inset-0 flex opacity-0 items-center justify-end px-6 sm:px-8 md:px-20 lg:px-32"
+      {...sectionAttrs("cta", active)}
     >
       <div className="max-w-2xl text-left">
         <Stagger visible={visible} delay={0}>

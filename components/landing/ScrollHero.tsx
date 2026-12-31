@@ -4,37 +4,19 @@ import { LandingNavbar } from "@/components/landing/LandingNavbar";
 import { HeroCta } from "@/components/landing/sections/HeroCta";
 import { HeroIntro } from "@/components/landing/sections/HeroIntro";
 import { HeroMission } from "@/components/landing/sections/HeroMission";
+import { CTA_PROGRESS, useHeroTimeline } from "@/components/landing/useHeroTimeline";
 import { useImageSequence } from "@/hooks/useImageSequence";
 import { MOBILE_FRAMES_QUERY, POSTER } from "@/lib/landing/frames";
 import { useCallback } from "react";
-
-/** Sequential section opacities — each fades out before the next appears. */
-function s1Opacity(p: number) {
-  return p < 0.2 ? 1 : Math.max(0, 1 - (p - 0.2) / 0.08);
-}
-function s2Opacity(p: number) {
-  if (p < 0.32) return 0;
-  if (p < 0.4) return (p - 0.32) / 0.08;
-  if (p < 0.55) return 1;
-  return Math.max(0, 1 - (p - 0.55) / 0.08);
-}
-function s3Opacity(p: number) {
-  if (p < 0.67) return 0;
-  if (p < 0.75) return (p - 0.67) / 0.08;
-  return 1;
-}
-
-/** Start of Section 3's fade-in plateau. */
-const S3_PROGRESS = 0.75;
 
 export function ScrollHero() {
   const {
     containerRef,
     canvasRef,
     posterRef,
-    progress: p,
     canvasLive,
   } = useImageSequence();
+  const phase = useHeroTimeline(containerRef);
 
   const scrollToProgress = useCallback((target: number) => {
     const el = containerRef.current;
@@ -43,7 +25,7 @@ export function ScrollHero() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: target * span, behavior: reduce ? "auto" : "smooth" });
   }, [containerRef]);
-  const toSection3 = useCallback(() => scrollToProgress(S3_PROGRESS), [scrollToProgress]);
+  const toSection3 = useCallback(() => scrollToProgress(CTA_PROGRESS), [scrollToProgress]);
   const toTop = useCallback(() => scrollToProgress(0), [scrollToProgress]);
 
   return (
@@ -70,10 +52,10 @@ export function ScrollHero() {
             }`}
           />
           <div className="pointer-events-none absolute inset-0">
-            <LandingNavbar isLight={p > 0.55} />
-            <HeroIntro opacity={s1Opacity(p)} />
-            <HeroMission opacity={s2Opacity(p)} onNext={toSection3} onTop={toTop} />
-            <HeroCta opacity={s3Opacity(p)} />
+            <LandingNavbar isLight={phase.isLight} />
+            <HeroIntro {...phase.intro} />
+            <HeroMission {...phase.mission} onNext={toSection3} onTop={toTop} />
+            <HeroCta {...phase.cta} />
           </div>
         </div>
       </div>

@@ -13,16 +13,15 @@ const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
 
 export const HeroMission = memo(function HeroMission({
-  opacity,
+  active,
+  visible,
   onNext,
   onTop,
 }: HeroSectionProps & { onNext: () => void; onTop: () => void }) {
-  const visible = opacity > 0.3;
-
   return (
     <section
-      className="absolute inset-0 flex items-center justify-center px-6 sm:px-8"
-      {...sectionAttrs(opacity)}
+      className="absolute inset-0 flex opacity-0 items-center justify-center px-6 sm:px-8"
+      {...sectionAttrs("mission", active)}
     >
       <div className="max-w-[900px]">
         <Stagger visible={visible} delay={0}>

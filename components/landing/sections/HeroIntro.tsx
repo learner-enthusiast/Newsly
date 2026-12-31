@@ -10,13 +10,11 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { memo } from "react";
 
-export const HeroIntro = memo(function HeroIntro({ opacity }: HeroSectionProps) {
-  const visible = opacity > 0.3;
-
+export const HeroIntro = memo(function HeroIntro({ active, visible }: HeroSectionProps) {
   return (
     <section
       className="absolute inset-0 flex items-center px-6 sm:px-8 md:px-20 lg:px-32"
-      {...sectionAttrs(opacity)}
+      {...sectionAttrs("intro", active)}
     >
       <div>
         <Stagger visible={visible} delay={0}>

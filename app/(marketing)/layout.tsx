@@ -1,4 +1,4 @@
-import { FONT_FAMILY, FONT_HREF } from "@/lib/landing/content";
+import { FONT_FAMILY } from "@/lib/landing/content";
 import type { ReactNode } from "react";
 
 /**
@@ -9,12 +9,8 @@ import type { ReactNode } from "react";
  */
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
-    <>
-      {/* TODO: licensing — third-party font host; see FONT_HREF. React hoists this into <head>. */}
-      <link rel="stylesheet" href={FONT_HREF} precedence="default" />
-      <div data-landing-root style={{ fontFamily: FONT_FAMILY }}>
-        {children}
-      </div>
-    </>
+    <div data-landing-root style={{ fontFamily: FONT_FAMILY }}>
+      {children}
+    </div>
   );
 }

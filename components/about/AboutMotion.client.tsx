@@ -1,6 +1,6 @@
 "use client";
 
-import { prefersReducedMotion } from "@/components/about/diagrams/prefersReducedMotion";
+import { prefersReducedMotion } from "@/lib/motion";
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";

@@ -1,7 +1,7 @@
 "use client";
 
 import { NewsRequestDetailCard } from "@/components/news/NewsRequestDetailCard";
-import { prefersReducedMotion } from "@/components/chat/useChatMotion";
+import { prefersReducedMotion } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { USER_NEWS_REQUESTS_PAGE_SIZE } from "@/services/news/newsRequestTypes";

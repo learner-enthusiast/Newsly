@@ -1,14 +1,11 @@
 "use client";
 
+import { prefersReducedMotion } from "@/lib/motion";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { useLayoutEffect, type RefObject } from "react";
+import type { RefObject } from "react";
 
-export function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") {
-    return false;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+gsap.registerPlugin(useGSAP);
 
 export type ScrollToBottomMode = "instant" | "smooth";
 
@@ -28,31 +25,20 @@ export function useChatEntrance(
   selector: string,
   deps: unknown[] = [],
 ) {
-  useLayoutEffect(() => {
-    const root = containerRef.current;
-    if (!root || prefersReducedMotion()) {
-      return;
-    }
-    const items = root.querySelectorAll(selector);
-    if (items.length === 0) {
-      return;
-    }
-    const ctx = gsap.context(() => {
+  useGSAP(
+    () => {
+      const items = containerRef.current?.querySelectorAll(selector);
+      if (!items?.length || prefersReducedMotion()) {
+        return;
+      }
       gsap.fromTo(
         items,
         { opacity: 0, y: 12 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          stagger: 0.07,
-          ease: "power2.out",
-        },
+        { opacity: 1, y: 0, duration: 0.45, stagger: 0.07, ease: "power2.out" },
       );
-    }, root);
-    return () => ctx.revert();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+    },
+    { scope: containerRef, dependencies: deps, revertOnUpdate: true },
+  );
 }
 
 export function animateNewMessage(element: HTMLElement | null) {

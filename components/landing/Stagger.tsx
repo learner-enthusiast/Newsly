@@ -1,6 +1,7 @@
 "use client";
 
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import type { SectionPhase } from "@/components/landing/useHeroTimeline";
 import type { ReactNode } from "react";
 
 const EASE = "cubic-bezier(0.16,1,0.3,1)";
@@ -35,15 +36,14 @@ export function Stagger({
   );
 }
 
-/** Props shared by the three hero sections. */
-export type HeroSectionProps = { opacity: number };
+/** Props shared by the three hero sections; see `useHeroTimeline`. */
+export type HeroSectionProps = SectionPhase;
 
-/** Section wrapper attrs: hidden sections are neither focusable nor announced. */
-export function sectionAttrs(opacity: number) {
-  const hidden = opacity <= 0;
+/** Section wrapper attrs: GSAP fades `data-hero`; inactive sections are neither focusable nor announced. */
+export function sectionAttrs(name: "intro" | "mission" | "cta", active: boolean) {
   return {
-    style: { opacity, transition: "opacity 0.1s ease-out" },
-    "aria-hidden": hidden || undefined,
-    inert: hidden,
+    "data-hero": name,
+    "aria-hidden": !active || undefined,
+    inert: !active,
   } as const;
 }

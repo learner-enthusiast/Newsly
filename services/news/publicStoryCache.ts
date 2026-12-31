@@ -10,6 +10,7 @@ import {
   listPublicNewsStories,
   PUBLIC_NEWS_STORIES_DEFAULT_LIMIT,
 } from "@/services/news/apiService";
+import { getTrendingNewsStories } from "@/services/news/trendingNewsStoriesService";
 import { revalidateTag, unstable_cache } from "next/cache";
 
 const TAG = "public-stories";
@@ -53,6 +54,13 @@ export const getCachedPublicStoryList = unstable_cache(
     }),
   ["public-story-list"],
   { revalidate: HOUR, tags: [TAG] },
+);
+
+/** Votes move this ranking, so it is refreshed more often than the story list. */
+export const getCachedTrendingStories = unstable_cache(
+  getTrendingNewsStories,
+  ["trending-stories"],
+  { revalidate: 10 * 60, tags: [TAG] },
 );
 
 export const getCachedSitemapStories = unstable_cache(

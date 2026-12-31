@@ -17,13 +17,8 @@ export function dark(alpha: number): string {
 export const HERO_SOURCE_VIDEO =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260821_114821_a8ca298f-be2c-4613-a4dd-51b69e16bbde.mp4";
 
-// TODO: licensing — this font is served by a third-party site; replace with a
-// licensed font before production.
-export const FONT_HREF =
-  "https://db.onlinewebfonts.com/c/95cecf452d3208890088a5b4c19c7ecf?family=Helvetica+Neue+ME";
-
-export const FONT_FAMILY =
-  "'Helvetica Neue ME', 'Helvetica Neue', Helvetica, Arial, sans-serif";
+/** DM Sans, self-hosted through `next/font` (see `lib/fonts.ts`). */
+export const FONT_FAMILY = "var(--font-dm-sans), Helvetica, Arial, sans-serif";
 
 export const ROUTES = {
   landing: "/",
