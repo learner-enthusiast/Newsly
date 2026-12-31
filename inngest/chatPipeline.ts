@@ -143,6 +143,8 @@ import {
   saveAssistantReplyDraft,
 } from "@/repositories/chatMessage";
 import { appendNewsStoryLoadingLog } from "@/repositories/newsStory";
+import { publishLive } from "@/lib/live/liveBus";
+import { recallEarlierMessages } from "@/services/chat/chatMemory";
 import { CHAT_PIPELINE_RECENT_MESSAGE_LIMIT } from "@/services/chat/recentChatMessagesForPipeline";
 import { getChatSessionById } from "@/repositories/chatSession";
 import { autoRenameUserChatFromFirstMessage } from "@/services/chat/chatSessionCrud";
@@ -446,6 +448,10 @@ export const messageChatPipelineFunction = inngest.createFunction(
             },
             recentMessages,
             chatHistoryForModel,
+            recentMessageIds: historyRows.map((row) => row.id),
+            // The query above reads a full window only when the chat may go back further.
+            hasEarlierMessages:
+              historyRows.length >= CHAT_PIPELINE_RECENT_MESSAGE_LIMIT + 2,
           });
         }),
         step.run("count-research-embeddings", async () => {
@@ -574,6 +580,7 @@ export const messageChatPipelineFunction = inngest.createFunction(
         serpResearchBranch,
         youtubeResearchBranch,
         instrumentResearchBranch,
+        earlierMessages,
       ] =
         await Promise.all([
           step.run("vector-research-branch", async () => {
@@ -700,6 +707,17 @@ export const messageChatPipelineFunction = inngest.createFunction(
               marketData: marketData as ChatMarketData | null,
             });
           }),
+          step.run("recall-earlier-messages", async () =>
+            toJsonSafeStepOutput(
+              chatContext.hasEarlierMessages
+                ? await recallEarlierMessages({
+                    chatSessionId: input.chatSessionId,
+                    query: chatContext.userMessage.content,
+                    excludeIds: chatContext.recentMessageIds,
+                  })
+                : [],
+            ),
+          ),
         ]);
 
       const existingResearchRows = vectorResearchBranch;
@@ -1029,7 +1047,9 @@ export const messageChatPipelineFunction = inngest.createFunction(
           pipelineLog("generate-assistant-reply", "start");
           const chatHistory = chatContext.chatHistoryForModel;
           const draft = createReplyDraftWriter((text) =>
-            saveAssistantReplyDraft(assistantProgress.id, text),
+            saveAssistantReplyDraft(assistantProgress.id, text).then(() =>
+              publishLive("chat", input.chatSessionId),
+            ),
           );
 
           const markdown = await runChatModelAgent({
@@ -1042,6 +1062,7 @@ export const messageChatPipelineFunction = inngest.createFunction(
             },
             marketData,
             chatHistory,
+            earlierMessages,
             onPartialMarkdown: draft.push,
             abortSignal: AbortSignal.timeout(300_000),
           }).finally(draft.stop);

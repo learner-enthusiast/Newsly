@@ -55,6 +55,8 @@ export const chatModelParamsSchema = z.object({
   marketData: z.unknown().optional(),
   /** Up to the last 10 messages in the session (oldest first). */
   chatHistory: z.array(chatHistoryMessageSchema).max(CHAT_HISTORY_MAX_MESSAGES),
+  /** Related messages from before `chatHistory` (oldest first). */
+  earlierMessages: z.array(chatHistoryMessageSchema).max(10).optional(),
   model: z.string().min(1).optional(),
   system: z.string().min(1).optional(),
 });
@@ -83,7 +85,7 @@ function buildSystemPrompt(): string {
     "",
     "Understand the user's actual question first. Answer that question directly — do not dump a generic summary of all provided data.",
     'Use chat history to resolve references (e.g. "that", "the second point", "is it true?"). History is conversational context, not guaranteed fact.',
-    "Only the last 10 messages are available; do not assume older context exists.",
+    "chatHistory holds the last 10 messages. earlierMessages (when provided) are related excerpts from further back in this chat, possibly truncated: use them to stay consistent with what was already discussed. Do not assume any other older context exists.",
     "",
     "SerpAPI data (when provided) is optional research material with unknown JSON shape. Inspect fields dynamically.",
     "scrapedResearchSources may include sourceType values such as article pages, youtube (transcript excerpts), or google_search_ai_overview_follow_up (search leads — verify via primary sources).",
@@ -147,6 +149,9 @@ function buildExtraContext(params: z.output<typeof chatModelParamsSchema>) {
   const marketJson = serializeForPrompt(params.marketData, MARKET_DATA_MAX_CHARS);
 
   return {
+    ...(params.earlierMessages?.length
+      ? { earlierMessages: params.earlierMessages }
+      : {}),
     chatHistory: trimChatHistory(params.chatHistory),
     serpDataIncluded: serpJson != null,
     ...(serpJson != null ? { serpData: serpJson } : {}),
