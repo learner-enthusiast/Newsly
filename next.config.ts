@@ -16,8 +16,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
-        // Landing hero frames are versioned (`/v1/`, `/v2/`…), so cache forever.
-        source: "/landing/frames/:path*",
+        // Landing pictures are versioned (`/v1/`, `/v2/`…), so cache forever.
+        source: "/landing/painted/:path*",
         headers: [
           {
             key: "Cache-Control",

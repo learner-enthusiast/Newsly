@@ -1253,3 +1253,79 @@ body:has([data-landing-root]) [data-app-shell] {
     overflow-wrap: normal;
   }
 }
+
+/* Mina, the landing mascot. Transforms only, so it stays off the main thread. */
+@media (prefers-reduced-motion: no-preference) {
+  .mina-hover,
+  .mina-breathe,
+  .mina-blink,
+  .mina-wing-near,
+  .mina-wing-far,
+  .mina-wave,
+  .mina-scarf {
+    transform-box: fill-box;
+    animation: mina-hover 3.2s ease-in-out infinite alternate;
+  }
+  .mina-breathe {
+    transform-origin: 50% 100%;
+    animation-name: mina-breathe;
+    animation-duration: 1.9s;
+  }
+  .mina-blink {
+    transform-origin: 50% 50%;
+    animation: mina-blink 4.6s linear infinite;
+  }
+  .mina-wing-near {
+    transform-origin: 100% 85%;
+    animation-name: mina-flap;
+    animation-duration: 0.42s;
+  }
+  .mina-wing-far {
+    transform-origin: 0% 100%;
+    animation-name: mina-flap-far;
+    animation-duration: 0.42s;
+  }
+  .mina-wave {
+    transform-origin: 0% 80%;
+    animation-name: mina-wave;
+    animation-duration: 1.1s;
+  }
+  .mina-scarf {
+    transform-origin: 100% 40%;
+    animation-name: mina-scarf;
+    animation-duration: 1.3s;
+  }
+  .landing-passage {
+    animation: landing-passage 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+@keyframes mina-hover {
+  to { transform: translateY(-16px) rotate(-2deg); }
+}
+@keyframes mina-breathe {
+  to { transform: scale(1.012, 0.982); }
+}
+@keyframes mina-blink {
+  0%, 95%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.06); }
+}
+@keyframes mina-flap {
+  from { transform: rotate(14deg); }
+  to { transform: rotate(-26deg) scaleY(0.9); }
+}
+@keyframes mina-flap-far {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(24deg) scaleY(0.9); }
+}
+@keyframes mina-wave {
+  from { transform: rotate(5deg); }
+  to { transform: rotate(-9deg); }
+}
+@keyframes mina-scarf {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(7deg) scaleX(1.05); }
+}
+@keyframes landing-passage {
+  from { opacity: 0; transform: translateY(-6px); }
+}

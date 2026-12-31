@@ -64,7 +64,7 @@ export function LandingMobileMenu({
     }
   };
 
-  const footerClass = `text-xs tracking-[0.2em] text-white/60 uppercase transition-colors hover:text-white ${FOCUS}`;
+  const footerClass = `text-base text-white/75 transition-colors hover:text-white ${FOCUS}`;
 
   const transitionDuration = reduced ? "0s" : undefined;
 
@@ -117,8 +117,8 @@ export function LandingMobileMenu({
               href={link.href}
               onClick={onClose}
               aria-current={link.active ? "page" : undefined}
-              className={`py-3 text-2xl font-light tracking-wide uppercase sm:text-3xl ${
-                link.active ? "text-white" : "text-white/60 hover:text-white"
+              className={`py-3 font-brand text-3xl sm:text-4xl ${
+                link.active ? "text-white" : "text-white/75 hover:text-white"
               } ${FOCUS}`}
               style={{
                 opacity: open ? 1 : 0,

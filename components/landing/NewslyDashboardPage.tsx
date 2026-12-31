@@ -1,4 +1,5 @@
 import { WatchlistSection } from "@/components/home/WatchlistSection";
+import { Mina, MinaPaint } from "@/components/landing/story/Mina";
 import { TrendingSection } from "@/components/landing/TrendingSection";
 import { getCachedTrendingStories } from "@/services/news/publicStoryCache";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,9 @@ export async function NewslyDashboardPage({ userId }: { userId: string | null })
 
   return (
     <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-background">
-      <section className="landing-section pt-16 max-sm:pt-8 pb-4 sm:pt-20">
+      <section className="landing-section relative pt-16 max-sm:pt-8 pb-4 sm:pt-20">
+        <MinaPaint />
+        <Mina className="absolute right-10 bottom-0 hidden w-44 lg:block xl:w-52" />
         <p className="text-[0.75rem] font-medium tracking-[0.2em] text-[#c85d3f] uppercase">
           Your desk
         </p>

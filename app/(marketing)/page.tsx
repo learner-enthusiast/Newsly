@@ -1,4 +1,4 @@
-import { ScrollHero } from "@/components/landing/ScrollHero";
+import { LandingStory } from "@/components/landing/story/LandingStory";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { appBaseUrl } from "@/lib/api/v1/baseUrl";
 import { pageMetadata, SITE_DESCRIPTION } from "@/lib/seo/metadata";
@@ -16,7 +16,7 @@ export default function LandingPage() {
   return (
     <>
       <JsonLd data={siteStructuredData(appBaseUrl())} />
-      <ScrollHero />
+      <LandingStory />
     </>
   );
 }

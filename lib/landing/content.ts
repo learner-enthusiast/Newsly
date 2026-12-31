@@ -1,21 +1,9 @@
 /**
- * Copy, routes, colours and media for the scroll-tied landing at `/`.
+ * Copy, routes, colours for the illustrated landing at `/`.
  * Change wording or destinations here, not in the components.
  */
 
 export const DARK = "#1D3045";
-
-/** DARK at an alpha (0–1), e.g. `dark(0.8)`. */
-export function dark(alpha: number): string {
-  return `rgb(29 48 69 / ${alpha})`;
-}
-
-/**
- * Source clip for `scripts/build-hero-frames.sh` only — the page plays the
- * self-hosted image sequence in `public/landing/frames/` and never loads this.
- */
-export const HERO_SOURCE_VIDEO =
-  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260821_114821_a8ca298f-be2c-4613-a4dd-51b69e16bbde.mp4";
 
 /** DM Sans, self-hosted through `next/font` (see `lib/fonts.ts`). */
 export const FONT_FAMILY = "var(--font-dm-sans), Helvetica, Arial, sans-serif";
@@ -51,22 +39,68 @@ export const NAV_COPY = {
   mobileNav: "Mobile",
 } as const;
 
-export const HERO_INTRO = {
+export const HERO = {
   title: "Know what moves your money first",
-  subtitle: "India · World · Your city",
-  ctaLabel: "Go to today's news",
+  body: "Meet Mina. She reads the news from India, the world and your city, checks it against its sources, and brings you the few stories that matter.",
+  read: "Read today's stories",
+  brief: "Get the daily briefing",
 } as const;
 
-export const HERO_MISSION = {
-  lead: "We rank every headline by impact ",
-  mid: "and evidence",
-  tail: "so you read only what matters",
-  nextLabel: "Next",
-  topLabel: "Back to top",
+export const RANK = {
+  title: "Hundreds of headlines come in. A few go out.",
+  body: "Every story is ranked by how much it matters and how well it is sourced. The rest never reaches you.",
+  note: "Example headlines",
+  /** Most important first. */
+  kept: [
+    { text: "Repo rate held, so home loan payments stay put", detail: "High impact, 6 sources" },
+    { text: "Onion prices climb 12% in a week", detail: "High impact, 4 sources" },
+    { text: "New metro line cleared for your city", detail: "Local, 3 sources" },
+  ],
+  dropped: [
+    "Ten gadgets you need today",
+    "Actor spotted at airport",
+    "Hot stock tips for Friday",
+    "This cat can count",
+    "One weird saving trick",
+    "Celebrity diet secrets",
+  ],
 } as const;
 
-export const HERO_CTA = {
-  eyebrow: "Newsly",
-  titleLines: ["Read less,", "know more."],
-  cta: "Get the daily briefing",
+export const CHECK = {
+  title: "See the source behind a sentence",
+  body: "Select one to read the passage it came from. When two sources disagree, you see both.",
+  note: "Example story",
+  before: "The central bank met on Friday. ",
+  claims: [
+    {
+      text: "It kept the repo rate at 5.25%.",
+      passages: [
+        { agrees: true, quote: "The committee voted to leave the repo rate at 5.25%.", from: "Central bank statement" },
+      ],
+    },
+    {
+      text: "Inflation eased to 3.1% in November.",
+      passages: [
+        { agrees: true, quote: "Retail inflation eased to 3.1% in November.", from: "A national daily" },
+        { agrees: false, quote: "November inflation came in at 3.4%.", from: "A business wire" },
+      ],
+    },
+  ],
+} as const;
+
+export const ASK = {
+  title: "Ask Mina anything",
+  body: "Follow up in chat, search everything you have read, or ask for a full report on a stock.",
+  note: "Example company",
+  question: "Why did Acme Bank fall today?",
+  answer: "Quarterly profit dropped 18% as bad loans rose. Two of your saved stories cover it.",
+  report: { title: "Acme Bank research report", detail: "Prices, results, ratios and news in one document" },
+  alert: { change: "-6.0%", text: "On your watchlist: Acme Bank fell after its results" },
+} as const;
+
+export const DELIVER = {
+  title: "Then she flies it to your inbox",
+  body: "Choose your topics, your city and a time. Your briefing is there when you wake up.",
+  brief: "Get the daily briefing",
+  read: "Read today's stories",
 } as const;
