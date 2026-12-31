@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB569GRKKVDXBHJ4BHQ1AR63",
+  "strategy": "manual-commit",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "app/(marketing)/layout.tsx",
+    "components/about/AboutMotion.client.tsx",
+    "components/about/diagrams/prefersReducedMotion.ts",
+    "components/chat/ChatVirtualizedMessageList.tsx",
+    "components/chat/useChatMotion.ts",
+    "components/landing/NewslyDashboardPage.tsx",
+    "components/landing/ScrollHero.tsx",
+    "components/landing/Stagger.tsx",
+    "components/landing/TrendingSection.tsx",
+    "components/landing/sections/HeroCta.tsx",
+    "components/landing/sections/HeroIntro.tsx",
+    "components/landing/sections/HeroMission.tsx",
+    "components/landing/useHeroTimeline.ts",
+    "components/landing/useLandingMotion.ts",
+    "components/news/NewsRequestsListView.tsx",
+    "hooks/useImageSequence.ts",
+    "lib/landing/content.ts",
+    "lib/motion.ts",
+    "package.json",
+    "pnpm-lock.yaml",
+    "public/file.svg",
+    "public/footerImg.png",
+    "public/globe.svg",
+    "public/heroImage.png",
+    "public/next.svg",
+    "public/vercel.svg",
+    "public/window.svg",
+    "services/news/publicStoryCache.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 0,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 0,
+    "output_tokens": 0,
+    "api_call_count": 0
+  }
+}
