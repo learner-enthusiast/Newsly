@@ -214,6 +214,7 @@ export async function confirmRazorpayPayment(
         plan: "PRO",
         status: "ACTIVE",
         provider: "razorpay",
+        providerSubscriptionId: null,
         currentPeriodStart: periodStart,
         currentPeriodEnd: periodEnd,
         cancelAtPeriodEnd: false,

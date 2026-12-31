@@ -16,6 +16,10 @@ type CheckoutPhase =
   | "failed"
   | "cancelled";
 
+/** A first subscription charge can take a few seconds to settle. */
+const PENDING_CHECKS = 5;
+const PENDING_CHECK_MS = 2_000;
+
 const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 
 function loadRazorpayScript(): Promise<void> {
@@ -91,13 +95,14 @@ export function UpgradeToProButton({
       const orderPayload = (await orderRes.json()) as {
         error?: string;
         orderId?: string;
+        subscriptionId?: string;
         amount?: number;
         currency?: string;
         keyId?: string;
         prefill?: { email?: string; name?: string };
       };
 
-      if (!orderRes.ok || !orderPayload.orderId || !orderPayload.keyId) {
+      if (!orderRes.ok || !(orderPayload.orderId || orderPayload.subscriptionId) || !orderPayload.keyId) {
         throw new Error(orderPayload.error ?? "Could not start checkout");
       }
 
@@ -112,25 +117,36 @@ export function UpgradeToProButton({
         const RazorpayConstructor = window.Razorpay;
         const checkout = new RazorpayConstructor({
           key: orderPayload.keyId!,
-          amount: orderPayload.amount!,
-          currency: orderPayload.currency ?? "INR",
+          ...(orderPayload.subscriptionId
+            ? { subscription_id: orderPayload.subscriptionId }
+            : {
+                order_id: orderPayload.orderId,
+                amount: orderPayload.amount,
+                currency: orderPayload.currency ?? "INR",
+              }),
           name: "Newsly",
           description: "Newsly Pro",
-          order_id: orderPayload.orderId!,
           prefill: orderPayload.prefill,
           theme: { color: "#c85d3f" },
           handler: async (response) => {
             setPhase("processing");
             try {
-              const verifyRes = await fetch("/api/payments/razorpay/verify", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_signature: response.razorpay_signature,
-                }),
-              });
+              const verify = () =>
+                fetch("/api/payments/razorpay/verify", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_subscription_id: response.razorpay_subscription_id,
+                    razorpay_signature: response.razorpay_signature,
+                  }),
+                });
+              let verifyRes = await verify();
+              for (let tries = 0; verifyRes.status === 202 && tries < PENDING_CHECKS; tries++) {
+                await new Promise((done) => setTimeout(done, PENDING_CHECK_MS));
+                verifyRes = await verify();
+              }
               const verifyPayload = (await verifyRes.json()) as {
                 error?: string;
                 plan?: string;
@@ -139,7 +155,11 @@ export function UpgradeToProButton({
                 throw new Error(verifyPayload.error ?? "Verification failed");
               }
               setPhase("success");
-              toast.success("You're on Newsly Pro.");
+              toast.success(
+                verifyRes.status === 202
+                  ? "Payment received. Pro starts as soon as Razorpay confirms it."
+                  : "You're on Newsly Pro.",
+              );
               router.refresh();
               resolve();
             } catch (verifyErr) {

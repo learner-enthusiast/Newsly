@@ -1,5 +1,6 @@
 import { prisma } from "@/db";
 import { confirmRazorpayPayment } from "@/services/billing/confirmRazorpayPayment";
+import { syncRazorpaySubscription } from "@/services/billing/syncSubscription";
 
 type RazorpayWebhookPayload = {
   event?: string;
@@ -9,8 +10,11 @@ type RazorpayWebhookPayload = {
         id?: string;
         order_id?: string;
         status?: string;
+        amount?: number;
+        currency?: string;
       };
     };
+    subscription?: { entity?: { id?: string } };
   };
 };
 
@@ -44,6 +48,31 @@ export async function processRazorpayWebhookEvent(input: {
     }));
 
   const paymentEntity = input.payload.payload?.payment?.entity;
+  const subscriptionId = input.payload.payload?.subscription?.entity?.id;
+  if (input.eventType.startsWith("subscription.") && subscriptionId) {
+    const synced = await syncRazorpaySubscription(subscriptionId);
+    if (synced && input.eventType === "subscription.charged" && paymentEntity?.id) {
+      await prisma.payment.upsert({
+        where: { providerPaymentId: paymentEntity.id },
+        create: {
+          userId: synced.userId,
+          amount: paymentEntity.amount ?? 0,
+          currency: paymentEntity.currency ?? "INR",
+          provider: "razorpay",
+          providerOrderId: paymentEntity.order_id,
+          providerPaymentId: paymentEntity.id,
+          status: "SUCCESS",
+        },
+        update: {},
+      });
+    }
+    await prisma.paymentWebhookEvent.update({
+      where: { id: webhookRow.id },
+      data: { status: "PROCESSED", processedAt: new Date() },
+    });
+    return { ok: true, duplicate: false };
+  }
+
   const providerPaymentId = paymentEntity?.id;
   const providerOrderId = paymentEntity?.order_id;
 

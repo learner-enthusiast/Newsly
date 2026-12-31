@@ -13,6 +13,20 @@ export function verifyCheckoutSignature(input: {
   return safeEqualHex(expected, input.signature);
 }
 
+/** Subscription checkouts sign the ids in the opposite order to one-time orders. */
+export function verifySubscriptionSignature(input: {
+  subscriptionId: string;
+  paymentId: string;
+  signature: string;
+  keySecret: string;
+}): boolean {
+  const expected = createHmac("sha256", input.keySecret)
+    .update(`${input.paymentId}|${input.subscriptionId}`)
+    .digest("hex");
+
+  return safeEqualHex(expected, input.signature);
+}
+
 export function verifyWebhookSignature(input: {
   rawBody: string;
   signature: string;

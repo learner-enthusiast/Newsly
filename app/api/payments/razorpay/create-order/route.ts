@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAuthenticatedUser } from "@/lib/auth";
 import { createRazorpayOrderForUser } from "@/services/billing/createRazorpayOrder";
-import { createOrderBodySchema } from "@/services/billing/pricing";
+import { createProSubscription } from "@/services/billing/proSubscription";
+import { createOrderBodySchema, recurringPlanId } from "@/services/billing/pricing";
 import { isRazorpayConfigured } from "@/services/billing/razorpayConfig";
 import { razorpayErrorMessage } from "@/services/billing/razorpayErrors";
 
@@ -35,6 +36,9 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (recurringPlanId()) {
+      return NextResponse.json(await createProSubscription(user.id));
+    }
     const order = await createRazorpayOrderForUser({
       userId: user.id,
       productId: parsed.data.productId,

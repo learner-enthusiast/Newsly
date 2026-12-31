@@ -1739,6 +1739,7 @@ Values are never committed. Required variables cause a startup error when missin
 | `AWS_REGION`/`AWS_S3_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_KEY_PREFIX`, `AWS_S3_PUBLIC_URL_BASE` | No | S3 fallback when Cloudinary is not fully configured |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | No* | Required for payments; startup allows missing keys but checkout returns 503 |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | No | If set, must match `RAZORPAY_KEY_ID` |
+| `RAZORPAY_PLAN_ID` | No | Monthly Razorpay plan at the `BILLING_PRO_MONTHLY_PAISE` price. When set, Pro auto-renews; enable the `subscription.*` webhook events |
 | `RAZORPAY_WEBHOOK_SECRET` | No | Defaults to `RAZORPAY_KEY_SECRET` |
 | `BILLING_PRO_MONTHLY_PAISE` | No | Default `19900` (₹199) |
 | `UPSTOX_ANALYTICS_TOKEN` | No | Server-only read-only market data for instrument research and watchlist alerts |
@@ -1936,7 +1937,7 @@ Deploy with `git push heroku main`. Nothing deploys or runs checks automatically
 - **Story retries** — A failed chat-origin story is not retried automatically; the user creates a new one.
 - **Unwired code** — `Script` model, `relevanceAgent`, `chatstorySimilarityQueryagent`.
 - **Single-host deployment** with Inngest dev mode; no horizontal scaling story in the repo.
-- **Pro billing** — One-time Orders only; no auto-renewal or Razorpay Subscription plans; manual repurchase after period + grace. Hosted-agent keys stop working when Pro lapses.
+- **Pro billing** — Auto-renews only when `RAZORPAY_PLAN_ID` is set; otherwise a one-time order with manual repurchase after period + grace. Existing one-time buyers can subscribe once their period and grace end. Hosted-agent keys stop working when Pro lapses.
 - **Instrument coverage** — Equities are NSE-listed names in the Upstox instrument file. BSE-only stocks and foreign listings are out of scope. Research needs `UPSTOX_ANALYTICS_TOKEN`.
 - **Newsletters** — Delivery depends on Resend and on the news pipeline finishing an edition. One digest is shared across subscribers with the same parameters; it is not a per-recipient rewrite.
 

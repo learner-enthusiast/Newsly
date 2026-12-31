@@ -1,10 +1,8 @@
 import { z } from "zod";
 
 /**
- * Newsly PRO is sold via Razorpay Orders + Standard Checkout (one-time charge).
- * Access is granted for `accessDays` on Subscription.currentPeriodEnd.
- *
- * Recurring Razorpay Subscriptions API is not implemented yet — use Orders only.
+ * Newsly PRO renews monthly through Razorpay Subscriptions when `RAZORPAY_PLAN_ID` is set.
+ * Without it, it is a one-time charge (Razorpay Orders) for `accessDays` of access.
  */
 export const BILLING_PRODUCT_IDS = ["PRO_MONTHLY"] as const;
 
@@ -42,7 +40,7 @@ export function getBillingProduct(productId: BillingProductId): BillingProduct {
       amountPaise: readProMonthlyPaise(),
       currency: "INR",
       label: "Newsly Pro",
-      description: "30 days of Pro access — deeper research, priority flows, and more.",
+      description: "Deeper research, priority flows, and more.",
       accessDays: 30,
     };
   }
@@ -54,6 +52,11 @@ export const createOrderBodySchema = z.object({
 });
 
 export type CreateOrderBody = z.infer<typeof createOrderBodySchema>;
+
+/** The Razorpay plan that Pro renews on, or null to sell one-time access. */
+export function recurringPlanId(): string | null {
+  return process.env.RAZORPAY_PLAN_ID?.trim() || null;
+}
 
 /** Safe for client display (no secrets). */
 export function getPublicBillingCatalog() {
@@ -69,7 +72,7 @@ export function getPublicBillingCatalog() {
         label: pro.label,
         description: pro.description,
         accessDays: pro.accessDays,
-        billingMode: "one_time_order" as const,
+        billingMode: recurringPlanId() ? ("subscription" as const) : ("one_time_order" as const),
       },
     ],
   };

@@ -1,5 +1,6 @@
 import { prisma } from "@/db";
 import { invalidateUserPlan } from "@/lib/billing/plan";
+import { syncRazorpaySubscription } from "@/services/billing/syncSubscription";
 import type { UserPlan } from "@/db/generated/client";
 
 export type { UserPlan };
@@ -32,7 +33,12 @@ export async function reconcileExpiredProSubscription(
       id: true,
       plan: true,
       subscription: {
-        select: { id: true, currentPeriodEnd: true, status: true },
+        select: {
+          id: true,
+          currentPeriodEnd: true,
+          status: true,
+          providerSubscriptionId: true,
+        },
       },
     },
   });
@@ -44,6 +50,23 @@ export async function reconcileExpiredProSubscription(
   const periodEnd = user.subscription?.currentPeriodEnd ?? null;
   if (!isProExpiredPastGrace(periodEnd)) {
     return "PRO";
+  }
+
+  // The renewal may have been paid without its webhook reaching us.
+  if (user.subscription?.providerSubscriptionId && user.subscription.status !== "CANCELLED") {
+    try {
+      await syncRazorpaySubscription(user.subscription.providerSubscriptionId);
+    } catch (error) {
+      console.error("[billing] renewal check failed; will try again", error);
+      return "PRO";
+    }
+    const synced = await prisma.subscription.findUnique({
+      where: { id: user.subscription.id },
+      select: { currentPeriodEnd: true },
+    });
+    if (!isProExpiredPastGrace(synced?.currentPeriodEnd)) {
+      return "PRO";
+    }
   }
 
   await prisma.$transaction(async (tx) => {

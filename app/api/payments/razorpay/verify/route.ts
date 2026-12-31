@@ -3,13 +3,20 @@ import { z } from "zod";
 import { requireAuthenticatedUser } from "@/lib/auth";
 import { confirmRazorpayPayment } from "@/services/billing/confirmRazorpayPayment";
 import { getRazorpayServerConfig } from "@/services/billing/razorpayConfig";
-import { verifyCheckoutSignature } from "@/services/billing/razorpaySignature";
+import {
+  verifyCheckoutSignature,
+  verifySubscriptionSignature,
+} from "@/services/billing/razorpaySignature";
+import { syncRazorpaySubscription } from "@/services/billing/syncSubscription";
 
-const verifyBodySchema = z.object({
+const signedPayment = {
   razorpay_payment_id: z.string().min(1),
-  razorpay_order_id: z.string().min(1),
   razorpay_signature: z.string().min(1),
-});
+};
+const verifyBodySchema = z.union([
+  z.object({ ...signedPayment, razorpay_subscription_id: z.string().min(1) }),
+  z.object({ ...signedPayment, razorpay_order_id: z.string().min(1) }),
+]);
 
 export async function POST(request: Request) {
   const user = await requireAuthenticatedUser();
@@ -33,6 +40,36 @@ export async function POST(request: Request) {
   }
 
   const { keySecret } = getRazorpayServerConfig();
+
+  if ("razorpay_subscription_id" in parsed.data) {
+    const { razorpay_subscription_id: subscriptionId } = parsed.data;
+    const signed = verifySubscriptionSignature({
+      subscriptionId,
+      paymentId: parsed.data.razorpay_payment_id,
+      signature: parsed.data.razorpay_signature,
+      keySecret,
+    });
+    if (!signed) {
+      return NextResponse.json({ error: "Invalid payment signature." }, { status: 400 });
+    }
+    try {
+      const synced = await syncRazorpaySubscription(subscriptionId);
+      if (synced?.userId !== user.id) {
+        return NextResponse.json(
+          { error: "This payment does not belong to the signed-in user." },
+          { status: 403 },
+        );
+      }
+      // Razorpay can take a few seconds to mark the first charge as paid.
+      return synced.active
+        ? NextResponse.json({ plan: "PRO" })
+        : NextResponse.json({ pending: true }, { status: 202 });
+    } catch (error) {
+      console.error("[razorpay] subscription check failed", error);
+      return NextResponse.json({ pending: true }, { status: 202 });
+    }
+  }
+
   const valid = verifyCheckoutSignature({
     orderId: parsed.data.razorpay_order_id,
     paymentId: parsed.data.razorpay_payment_id,

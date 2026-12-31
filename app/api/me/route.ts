@@ -2,6 +2,7 @@ import { expirePublicStories } from "@/services/news/publicStoryCache";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { endSubscriptionOf } from "@/services/billing/proSubscription";
 import { deleteUser, patchUser, putUser } from "@/repositories/user";
 
 async function requireClerkId() {
@@ -65,6 +66,15 @@ export async function DELETE() {
     return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  try {
+    await endSubscriptionOf(userId);
+  } catch (error) {
+    console.error("[account] could not end the subscription", error);
+    return NextResponse.json(
+      { error: "Could not stop your Pro renewal, so your account was kept. Try again." },
+      { status: 502 },
+    );
+  }
   const user = await deleteUser(userId);
   expirePublicStories();
   return NextResponse.json(user);

@@ -1,5 +1,6 @@
 "use client";
 
+import { ProRenewalStatus } from "@/components/billing/ProRenewalStatus";
 import { UpgradeToProButton } from "@/components/billing/UpgradeToProButton";
 import {
   Card,
@@ -10,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useIsProSubscriber } from "@/hooks/useIsProSubscriber";
+import type { ProRenewal } from "@/services/billing/proSubscription";
 import type { UserPlan } from "@/services/billing/userPlanAccess";
 import { useEffect, useState } from "react";
 
@@ -29,9 +31,10 @@ type Catalog = {
 
 type PricingPageContentProps = {
   initialPlan: UserPlan | null;
+  renewal: ProRenewal | null;
 };
 
-export function PricingPageContent({ initialPlan }: PricingPageContentProps) {
+export function PricingPageContent({ initialPlan, renewal }: PricingPageContentProps) {
   const { isPro, plan } = useIsProSubscriber({ initialPlan });
   const [catalog, setCatalog] = useState<Catalog | null>(null);
 
@@ -43,6 +46,7 @@ export function PricingPageContent({ initialPlan }: PricingPageContentProps) {
   }, []);
 
   const proProduct = catalog?.products.find((p) => p.productId === "PRO_MONTHLY");
+  const renewsMonthly = proProduct?.billingMode === "subscription";
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -80,15 +84,21 @@ export function PricingPageContent({ initialPlan }: PricingPageContentProps) {
             {proProduct ? `₹${proProduct.displayAmountInr}` : "—"}
             <span className="text-base font-sans text-muted-foreground">
               {" "}
-              / {proProduct?.accessDays ?? 30} days
+              / {renewsMonthly ? "month" : `${proProduct?.accessDays ?? 30} days`}
             </span>
           </p>
           <p className="text-xs text-muted-foreground">
-            One-time checkout via Razorpay (UPI, card, netbanking). Not a recurring
-            Razorpay Subscription yet — access is granted for the period above.
+            {renewsMonthly
+              ? "Renews every month through Razorpay until you cancel. Cancel here at any time and keep Pro for the month you paid for."
+              : "One payment through Razorpay by UPI, card or netbanking. It does not renew."}
           </p>
           {isPro ? (
-            <Badge variant="secondary">You&apos;re on Pro</Badge>
+            <>
+              <Badge variant="secondary">You&apos;re on Pro</Badge>
+              {renewal ? (
+                <ProRenewalStatus key={`${renewal.endsAt}${renewal.renews}`} initial={renewal} />
+              ) : null}
+            </>
           ) : (
             <UpgradeToProButton className="w-full sm:w-auto" />
           )}
