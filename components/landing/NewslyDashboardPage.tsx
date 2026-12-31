@@ -1,3 +1,4 @@
+import { MorningBriefSection } from "@/components/home/MorningBriefSection";
 import { WatchlistSection } from "@/components/home/WatchlistSection";
 import { Mina, MinaPaint } from "@/components/landing/story/Mina";
 import { TrendingSection } from "@/components/landing/TrendingSection";
@@ -38,7 +39,10 @@ export async function NewslyDashboardPage({ userId }: { userId: string | null })
         </div>
       </section>
       {userId ? (
-        <div className="landing-section pt-8 pb-12">
+        <div className="landing-section grid items-start gap-6 pt-8 pb-12 lg:grid-cols-[1.4fr_1fr]">
+          <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+            <MorningBriefSection userId={userId} />
+          </Suspense>
           <Suspense fallback={<Skeleton className="h-48 rounded-2xl" />}>
             <WatchlistSection userId={userId} />
           </Suspense>

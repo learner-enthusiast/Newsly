@@ -1,0 +1,18 @@
+/// One user's written brief for one day in India. Kept for a week.
+model DailyBrief {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id")
+  /// "YYYY-MM-DD" in India.
+  dateKey   String   @map("date_key")
+  /// `[{ text, storyId | null }]`, see `briefLinesSchema`.
+  lines     Json
+  /// MP3, made the first time the user presses play.
+  audio     Bytes?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dateKey])
+  @@index([createdAt])
+  @@map("daily_briefs")
+}

@@ -1741,7 +1741,9 @@ Values are never committed. Required variables cause a startup error when missin
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | No | If set, must match `RAZORPAY_KEY_ID` |
 | `RAZORPAY_WEBHOOK_SECRET` | No | Defaults to `RAZORPAY_KEY_SECRET` |
 | `BILLING_PRO_MONTHLY_PAISE` | No | Default `19900` (₹199) |
-| `UPSTOX_ANALYTICS_TOKEN` | No | Server-only read-only market data for instrument research |
+| `UPSTOX_ANALYTICS_TOKEN` | No | Server-only read-only market data for instrument research and watchlist alerts |
+| `STORY_EVIDENCE_MODEL`, `ASK_MODEL`, `PRICE_MOVE_MODEL`, `DAILY_BRIEF_MODEL` | No | Models for source checks, library answers, price-move explanations and the daily brief; default `OPENAI_MODEL` |
+| `SPEECH_MODEL`, `SPEECH_VOICE` | No | Audio briefs; default `gpt-4o-mini-tts`, `coral` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | No | Newsletter delivery. Startup allows a missing key; sends fail until it is set |
 | `APP_URL` | No | Absolute links in email and hosted-agent examples (default `http://localhost:3000`) |
 | `UNSUBSCRIBE_SECRET` | No | Signs newsletter unsubscribe links |
@@ -1923,13 +1925,14 @@ Deploy with `git push heroku main`. Nothing deploys or runs checks automatically
 ## Limitations
 
 - **Domain scope** — Chat research is restricted to finance/economics/business by guardrails; other topics are refused.
-- **External dependencies** — Quality and availability depend on SerpAPI, Firecrawl, and OpenAI quotas and uptime; there is no provider fallback for search or scraping.
-- **Latency** — Briefings take minutes; chat turns take seconds to minutes depending on research. The UI polls, and shows chat replies while they are being written.
+- **External dependencies** — Quality and availability depend on SerpAPI, Firecrawl, and OpenAI quotas and uptime; Web and news search fall back to Firecrawl when SerpAPI fails; scraping has no fallback.
+- **Latency** — Briefings take minutes; chat turns take seconds to minutes depending on research. Open pages get job changes pushed over a server-sent stream (`app/api/live`); the video script page still polls.
 - **Strict date filtering** — Briefing articles must match the request day (with a previous-evening tolerance), which can drop relevant slightly-older coverage.
 - **Primary-article rule** — Topics covered only on video produce no story.
 - **Deep-dive first turn** — No pgvector reuse (by design, the session is new).
-- **Message memory** — `chat_message_embeddings` are written but not read by any pipeline.
-- **No claim-level evidence** — Sources are attached to stories/sessions, not to individual sentences.
+- **Source checks** — Story sentences are linked to verified source passages after a briefing (`services/evidence`). Sentences without a verbatim passage stay unmarked, and older stories are checked on request.
+- **Search by meaning** — Stories and reports made before the search index need `pnpm search:backfill`; word search covers them without it.
+- **Watchlist alerts** — NSE equities only, once a day after the close, and only with a working `UPSTOX_ANALYTICS_TOKEN`.
 - **Story retries** — A failed chat-origin story is not retried automatically; the user creates a new one.
 - **Unwired code** — `Script` model, `relevanceAgent`, `chatstorySimilarityQueryagent`.
 - **Single-host deployment** with Inngest dev mode; no horizontal scaling story in the repo.
@@ -1945,7 +1948,6 @@ Deploy with `git push heroku main`. Nothing deploys or runs checks automatically
 
 **Potential improvements consistent with the existing architecture** (not committed):
 
-- Consume `ChatMessageEmbedding` for conversational memory retrieval alongside research memory.
 - Wire the `Script` model to a generation pipeline that reuses `ResearchSource` rows.
 - Claim-level evidence mapping and contradiction detection on top of `NewsSource`/`ResearchSource`.
 - Source-quality scoring to inform the article selector.
