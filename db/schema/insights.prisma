@@ -48,3 +48,21 @@ model NewsStoryUpdate {
   @@unique([newsStoryId, runId])
   @@map("news_story_updates")
 }
+
+/// Meaning-based search over stories and research reports. Holds no text: results
+/// are read from, and access is checked on, the row it belongs to. Chat messages
+/// have their own table (`ChatMessageEmbedding`).
+model SearchEmbedding {
+  id              String                      @id @db.Uuid
+  newsStoryId     String?                     @unique @map("news_story_id") @db.Uuid
+  stockResearchId String?                     @unique @map("stock_research_id")
+  /// Hash of the embedded text, so unchanged content is not embedded again.
+  contentHash     String                      @map("content_hash")
+  embedding       Unsupported("vector(1536)")
+  updatedAt       DateTime                    @default(now()) @map("updated_at")
+
+  newsStory     NewsStory?     @relation(fields: [newsStoryId], references: [id], onDelete: Cascade)
+  stockResearch StockResearch? @relation(fields: [stockResearchId], references: [id], onDelete: Cascade)
+
+  @@map("search_embeddings")
+}

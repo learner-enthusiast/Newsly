@@ -169,6 +169,7 @@ model NewsStory {
   videoScripts      VideoScript[]
   claims            StoryClaim[]
   updates           NewsStoryUpdate[]
+  searchEmbedding   SearchEmbedding?
 
   @@unique([newsRequestId, slug])
   @@index([newsRequestId])
@@ -563,6 +564,7 @@ model StockResearch {
 
   user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
   resources StockResearchResource[]
+  searchEmbedding SearchEmbedding?
 
   @@index([userId, createdAt])
   @@index([userId, assetType, createdAt])

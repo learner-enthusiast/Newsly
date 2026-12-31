@@ -18,6 +18,7 @@
  * onFailure marks the row FAILED with the error message.
  */
 
+import { indexReportForSearch } from "@/services/search/indexContent";
 import { buildFundToolPlan } from "@/Agents/stockResearch/assetProfiles";
 import {
   PROMPT_VERSION as LINK_SELECTOR_PROMPT_VERSION,
@@ -464,6 +465,13 @@ export const stockResearchPipelineFunction = inngest.createFunction(
       });
       pipelineLog("mark-stock-research-completed", "done", summary);
     });
+
+    // The report is done; without this it is still found by word search.
+    await step
+      .run("index-for-search", () => indexReportForSearch(input.stockResearchId))
+      .catch((error: unknown) =>
+        pipelineLog("index-for-search", "failed", { error: String(error) }),
+      );
 
     return {
       stockResearchId: input.stockResearchId,

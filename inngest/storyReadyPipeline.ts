@@ -9,6 +9,7 @@
 import { z } from "zod";
 import { inngest } from "@/clients/inngestClient";
 import { checkStoryEvidence } from "@/services/evidence/storyEvidence";
+import { indexStoryForSearch } from "@/services/search/indexContent";
 
 export const STORY_READY_EVENT = "story/ready" as const;
 
@@ -28,7 +29,10 @@ export const storyReadyFunction = inngest.createFunction(
   },
   async ({ event, step }) => {
     const { storyId } = storyReadyDataSchema.parse(event.data);
-    const evidence = await step.run("check-evidence", () => checkStoryEvidence(storyId));
-    return { storyId, ...evidence };
+    const [indexed, evidence] = await Promise.all([
+      step.run("index-for-search", () => indexStoryForSearch(storyId)),
+      step.run("check-evidence", () => checkStoryEvidence(storyId)),
+    ]);
+    return { storyId, indexed, ...evidence };
   },
 );

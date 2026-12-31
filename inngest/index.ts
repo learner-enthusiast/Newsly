@@ -68,7 +68,8 @@
  * storyReadyFunction (`storyReadyPipeline.ts`)
  *   Event: `story/ready`
  *   Enqueue: news, rerun and chat story pipelines; "Check sources" on a story page
- *   Outcome: story sentences linked to verified source passages (`StoryClaim`).
+ *   Outcome: story sentences linked to verified source passages (`StoryClaim`), and
+ *   the story indexed for search (`SearchEmbedding`).
  *
  * generateVideoScriptFunction (`generateVideoScript.ts`)
  *   Event: `video/script.requested`

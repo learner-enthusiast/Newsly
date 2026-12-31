@@ -12,7 +12,7 @@ import { MobileAppNav } from "@/components/nav/MobileAppNav";
 import { ProGatedNavLink } from "@/components/nav/ProGatedNavLink";
 import { ThemeToggle } from "@/components/nav/ThemeToggle";
 import { SIGNED_IN_APP_NAV } from "@/components/nav/signedInAppNav";
-import { Code } from "lucide-react";
+import { Code, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -63,6 +63,14 @@ export function SiteHeader() {
         </Show>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/search"
+            aria-label="Search"
+            aria-current={pathname === "/search" ? "page" : undefined}
+            className="inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
+          >
+            <Search className="size-4" aria-hidden />
+          </Link>
           <ThemeToggle />
           <Show when="signed-out">
             <SignInButton mode="modal">
