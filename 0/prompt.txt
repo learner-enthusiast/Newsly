@@ -1,0 +1,49 @@
+add gsap skills and other animation skills how to enhance the old ui and what more fetures can be aded how to make it more efficient and betetr with ai fetaures what are its shortfall
+
+---
+
+<pasted_content id="f1ce">
+Main shortfalls
+
+1. No story search: the "Search your past news" box in NewsAppShell.tsx is commented out, and /newsStory only has pages.
+2. Sources aren't tied to claims: they attach to a whole story, which is weak for a finance product.
+3. Chat memory is unused: you pay to embed every message, but nothing reads the embeddings.
+4. /home is generic: it shows three buttons and trending stories, with nothing personal.
+5. Dark mode can't be turned on: the colours exist, but there is no theme provider or toggle.
+6. Landing font risk: it loads from a third-party site, with a licensing TODO in lib/landing/content.ts.
+7. Pro doesn't auto-renew, and search has no backup provider.
+
+UI improvements
+
+- Landing: useImageSequence.ts re-renders the whole hero as you scroll. Drive the text with a ScrollTrigger timeline instead.
+- Briefing wait: this takes minutes, so show real pipeline stages and sources as they arrive.
+- Story cards: use GSAP Flip for filtering and for opening a card into its story.
+- Cleanup: move to useGSAP, merge the three copies of prefersReducedMotion, and delete two unused landing hooks.
+- Restraint: keep motion minimal in chat and reports, where people are reading.
+
+Efficiency
+
+- Replace polling: chat refetches every 0.7s while a reply is being written, and briefings every 3s. Use Inngest Realtime or server-sent events.
+- Cache search results: page scrapes are cached for 2 hours, but I found no cache for SerpAPI searches.
+- Load trending stories on the server: /home fetches them only after the page loads.
+- Delete unused images: heroImage.png and footerImg.png total about 2.8 MB, and I found no references to them.
+
+AI features, in the order I'd build them
+
+1. Claim-level citations: click a sentence to see the supporting passage, with a flag where sources disagree.
+2. Search and ask across everything: cover your stories, chats and reports. pgvector is already there, but story embeddings and a vector index would be new.
+3. Personal morning brief on /home: build it from a watchlist, saved stories and votes.
+4. "What changed" timelines: the rerun pipeline already matches and updates stories.
+5. Watchlist alerts: explain why a stock moved, with sources.
+6. Audio briefings: useful for commuters, but lower priority.
+</pasted_content id="f1ce">
+
+implement all in parallel
+
+---
+
+install graphify for better code searching
+
+---
+
+keep on pushing feature as testings are finished
