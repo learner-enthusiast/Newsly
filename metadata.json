@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB58K841E3J4C99A6QKXQYZE",
+  "strategy": "manual-commit",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".env.example",
+    "Agents/brief/DailyBriefAgent.ts",
+    "README.md",
+    "app/api/brief/audio/route.ts",
+    "app/api/brief/route.ts",
+    "clients/speechClient.ts",
+    "components/home/MorningBrief.tsx",
+    "components/home/MorningBriefSection.tsx",
+    "components/landing/NewslyDashboardPage.tsx",
+    "db/schema/brief.prisma",
+    "db/schema/migrations/20261231120000_daily_briefs/migration.sql",
+    "db/schema/schema.prisma",
+    "inngest/apiMaintenance.ts",
+    "package.json",
+    "repositories/brief.ts",
+    "services/brief/brief.test.ts",
+    "services/brief/briefTypes.ts",
+    "services/brief/dailyBrief.ts",
+    "services/brief/rankStories.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 39695,
+    "cache_read_tokens": 1389229,
+    "output_tokens": 16312,
+    "api_call_count": 4
+  }
+}
