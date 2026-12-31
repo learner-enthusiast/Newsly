@@ -57,6 +57,7 @@ export function ChatLayout({
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [sessions, setSessions] = useState<ChatSessionSummary[]>([]);
+  const [sessionsLoaded, setSessionsLoaded] = useState(false);
   const [state, setState] = useState<ChatLayoutState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -103,6 +104,7 @@ export function ChatLayout({
       sessions: ChatSessionSummary[];
     };
     setSessions(payload.sessions);
+    setSessionsLoaded(true);
   }, []);
 
   const loadState = useCallback(async () => {
@@ -300,6 +302,7 @@ export function ChatLayout({
   const sidebar = (
     <ChatSidebar
       sessions={sessions}
+      loaded={sessionsLoaded}
       activeId={chatSessionId}
       onSelect={navigateToSession}
       onNewChat={() => void handleNewChat()}

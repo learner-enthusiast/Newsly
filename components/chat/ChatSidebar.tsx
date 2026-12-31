@@ -11,6 +11,8 @@ import { Loader2, MessageSquarePlus } from "lucide-react";
 
 type ChatSidebarProps = {
   sessions: ChatSessionSummary[];
+  /** False until the list first arrives, so an empty list is not mistaken for no chats. */
+  loaded: boolean;
   activeId: string;
   onSelect: (id: string) => void;
   onNewChat: () => void;
@@ -22,6 +24,7 @@ type ChatSidebarProps = {
 
 export function ChatSidebar({
   sessions,
+  loaded,
   activeId,
   onSelect,
   onNewChat,
@@ -54,7 +57,9 @@ export function ChatSidebar({
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {groups.length === 0 ? (
-          <MascotNote who="dabba">No chats yet. Start a new conversation.</MascotNote>
+          <MascotNote who="dabba">
+            {loaded ? "No chats yet. Start a new conversation." : "Fetching your chats…"}
+          </MascotNote>
         ) : (
           groups.map((group) => (
             <div key={group.label} className="mb-4">

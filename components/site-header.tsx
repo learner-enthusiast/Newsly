@@ -33,8 +33,8 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 shrink-0 bg-linear-to-b from-[#9fd5f0] to-[#d3edf5] text-[#17304a] dark:from-[#0f1c3d] dark:to-[#203765] dark:text-[#fff6e2]">
       <MinaPaint />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden opacity-70 dark:opacity-10">
-        <img src="/landing/painted/v1/cloud-small.webp" alt="" className="banner-cloud absolute top-0 left-[38%] w-32 max-w-none" />
-        <img src="/landing/painted/v1/cloud-wide.webp" alt="" className="banner-cloud absolute top-3 right-[4%] w-56 max-w-none" />
+        <img src="/landing/painted/v1/cloud-small.webp" alt="" className="banner-cloud absolute top-0 left-[38%] w-32 max-w-none xl:hidden" />
+        <img src="/landing/painted/v1/cloud-wide.webp" alt="" className="banner-cloud absolute top-3 right-[4%] w-56 max-w-none xl:right-0 xl:w-40" />
       </div>
       <div className="landing-section relative flex items-center gap-3 py-2.5 max-sm:gap-2 max-sm:py-2 sm:gap-4">
         <Show when="signed-in">
