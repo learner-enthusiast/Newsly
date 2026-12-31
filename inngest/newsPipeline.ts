@@ -177,6 +177,7 @@ import {
   fetchYoutubeTranscriptsByVideoIds,
   selectYoutubeVideosForNewsResearch,
 } from "@/services/news/youtubeResearch";
+import { storyReadyEvents } from "@/inngest/storyReadyPipeline";
 import { readingSourcesLog } from "@/services/news/newsRequestProgress";
 import {
   newsPipelineCompletedNotification,
@@ -772,6 +773,12 @@ export const newsPipelineFunction = inngest.createFunction(
         pipelineLog("load-stories", "done", { count: rows.length });
         return rows;
       });
+      if (stories.length > 0) {
+        // The briefing is done; losing this follow-up must not mark it failed.
+        await step
+          .sendEvent("send-story-ready", storyReadyEvents(stories.map((story) => story.id)))
+          .catch((error: unknown) => pipelineLog("send-story-ready", "failed", { error: String(error) }));
+      }
       pipelineLog("run", "finished", {
         newsRequestId: newsRequest.id,
         youtubeAnalysisCount: youtubeAnalyses.length,

@@ -3,6 +3,7 @@
 import { KeyTopicsSidebar } from "@/components/news/results/KeyTopicsSidebar";
 import { NewsRecentRequestsSidebar } from "@/components/news/results/NewsRecentRequestsSidebar";
 import { NewsRequestSummaryCard } from "@/components/news/results/NewsRequestSummaryCard";
+import { StoryEvidence } from "@/components/news/results/StoryEvidence";
 import { NewsStoryCard } from "@/components/news/results/NewsStoryCard";
 import { NewsStoryPageHeader } from "@/components/news/results/NewsStoryPageHeader";
 import {
@@ -220,6 +221,9 @@ export function NewsStoryDetailView({
               onUploadStoryPhoto={onUploadStoryPhoto}
               onStoryUpdated={onStoryUpdated}
             />
+          ) : null}
+          {isSignedIn && showFullBody ? (
+            <StoryEvidence storyId={story.id} version={story.updatedAt} />
           ) : null}
         </div>
 

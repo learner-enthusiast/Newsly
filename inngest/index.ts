@@ -65,6 +65,11 @@
  *   Outcome: Prompt enhancer → tool determiner → Upstox + Serp → link selector →
  *   Firecrawl → `StockResearchResource` rows → Markdown report, status COMPLETED.
  *
+ * storyReadyFunction (`storyReadyPipeline.ts`)
+ *   Event: `story/ready`
+ *   Enqueue: news, rerun and chat story pipelines; "Check sources" on a story page
+ *   Outcome: story sentences linked to verified source passages (`StoryClaim`).
+ *
  * generateVideoScriptFunction (`generateVideoScript.ts`)
  *   Event: `video/script.requested`
  *   Enqueue: `POST /api/news/stories/[storyId]/script` (creates queued `VideoScript`)
@@ -168,6 +173,7 @@ import { chatPotentialStoryTopicsFunction } from "./chatPotentialStoryTopicsPipe
 import { chatStoryPipelineFunction } from "./chatstoryPipeline";
 import { stockResearchPipelineFunction } from "./stockResearch/stockResearchPipeline";
 import { generateVideoScriptFunction } from "./generateVideoScript";
+import { storyReadyFunction } from "./storyReadyPipeline";
 import { apiMaintenanceFunction } from "./apiMaintenance";
 import { apiJobWebhookFunction } from "./apiWebhooks";
 import { providerUsageReconcileFunction } from "./providerUsageReconcile";
@@ -190,6 +196,7 @@ export const inngestFunctions = [
   chatStoryPipelineFunction,
   stockResearchPipelineFunction,
   generateVideoScriptFunction,
+  storyReadyFunction,
   researchSourceDescriptionFunction,
   chatMessageEmbeddingFunction,
   chatPotentialStoryTopicsFunction,

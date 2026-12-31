@@ -166,6 +166,8 @@ import {
   resolveArticleImageUrl,
   resolveNewsStoryImageUrl,
 } from "@/services/news/articleImageUrl";
+import { storyReadyEvents } from "@/inngest/storyReadyPipeline";
+import { recordStoryUpdate } from "@/repositories/newsStoryUpdate";
 import { readingSourcesLog } from "@/services/news/newsRequestProgress";
 import { scrapeAndCleanUrl } from "@/services/firecrawl/scrapeUrls";
 import {
@@ -890,6 +892,14 @@ export const newsRerunPipelineFunction = inngest.createFunction(
           });
         }
 
+        await recordStoryUpdate({
+          storyId: story.id,
+          runId: event.id ?? newsRequestId,
+          reason: decision.reason,
+          changes: decision.meaningfulChanges,
+          previous: { title: story.title, summary: story.summary },
+          newSources: createdSources,
+        });
         result.updatedStories.push({
           storyId: story.id,
           reason: decision.reason,
@@ -1035,6 +1045,14 @@ export const newsRerunPipelineFunction = inngest.createFunction(
         { newsRequestId },
       );
     });
+
+    const changedStoryIds = [
+      ...(outcome.updatedStories as Array<{ storyId: string }>),
+      ...(outcome.newStories as Array<{ storyId: string }>),
+    ].map((story) => story.storyId);
+    if (changedStoryIds.length > 0) {
+      await step.sendEvent("send-story-ready", storyReadyEvents(changedStoryIds));
+    }
 
     return outcome;
   },

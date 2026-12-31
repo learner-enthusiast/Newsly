@@ -119,6 +119,7 @@ import {
   buildChatStoryRequestFailedMessage,
   buildChatStoryRequestReadyMessage,
 } from "@/services/chat/chatStoryRequestMessage";
+import { storyReadyEvents } from "@/inngest/storyReadyPipeline";
 import { NonRetriableError } from "inngest";
 
 export const CHAT_STORY_PIPELINE_EVENT = "chat/story.research.requested" as const;
@@ -425,6 +426,8 @@ export const chatStoryPipelineFunction = inngest.createFunction(
         loadingLog: "Story ready for review.",
       });
     });
+
+    await step.sendEvent("send-story-ready", storyReadyEvents([input.storyId]));
 
     pipelineLog("run", "finished", { storyId: input.storyId });
     return toJsonSafeStepOutput({ storyId: input.storyId, publishStatus: "draft" });

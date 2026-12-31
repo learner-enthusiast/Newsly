@@ -167,6 +167,8 @@ model NewsStory {
   chatSessions      ChatSession[]   @relation("ChatSessionLinkedStory")
   votes             NewsStoryVote[]
   videoScripts      VideoScript[]
+  claims            StoryClaim[]
+  updates           NewsStoryUpdate[]
 
   @@unique([newsRequestId, slug])
   @@index([newsRequestId])
@@ -192,7 +194,8 @@ model NewsSource {
   transcript     String?   @db.Text
   imageUrl       String?   @map("image_url") @db.Text
 
-  newsStory NewsStory @relation(fields: [newsStoryId], references: [id], onDelete: Cascade)
+  newsStory NewsStory    @relation(fields: [newsStoryId], references: [id], onDelete: Cascade)
+  claims    StoryClaim[]
 
   @@index([newsStoryId])
   @@map("news_sources")

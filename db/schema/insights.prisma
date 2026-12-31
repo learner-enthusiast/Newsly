@@ -1,0 +1,50 @@
+/// Links one sentence of a story to a passage in one of its sources.
+model StoryClaim {
+  id          String      @id @default(uuid()) @db.Uuid
+  newsStoryId String      @map("news_story_id") @db.Uuid
+  sourceId    String      @map("source_id") @db.Uuid
+  /// Order of the sentence in the story.
+  position    Int
+  /// Verbatim story text, without Markdown.
+  sentence    String      @db.Text
+  /// Verbatim source text, without Markdown.
+  quote       String      @db.Text
+  stance      ClaimStance
+  /// Hash of the story content that was checked; an edited story needs a new check.
+  contentHash String      @map("content_hash")
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  newsStory NewsStory  @relation(fields: [newsStoryId], references: [id], onDelete: Cascade)
+  source    NewsSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([newsStoryId, position])
+  @@index([sourceId])
+  @@map("story_claims")
+}
+
+enum ClaimStance {
+  supports
+  contradicts
+
+  @@map("claim_stance")
+}
+
+/// One rewrite of a story by a briefing refresh.
+model NewsStoryUpdate {
+  id              String   @id @default(uuid()) @db.Uuid
+  newsStoryId     String   @map("news_story_id") @db.Uuid
+  /// Inngest event id of the refresh, so a retried step records it once.
+  runId           String   @map("run_id")
+  reason          String   @db.Text
+  changes         String[] @default([])
+  previousTitle   String   @map("previous_title")
+  previousSummary String   @map("previous_summary") @db.Text
+  /// `{ title, url, domain }[]`
+  newSources      Json     @default("[]") @map("new_sources")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  newsStory NewsStory @relation(fields: [newsStoryId], references: [id], onDelete: Cascade)
+
+  @@unique([newsStoryId, runId])
+  @@map("news_story_updates")
+}
