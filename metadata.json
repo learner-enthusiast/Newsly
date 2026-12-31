@@ -1,0 +1,45 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB5786X5CWZG4RXM0YB3GV95",
+  "strategy": "manual-commit",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "Agents/search/AskAgent.ts",
+    "app/api/ask/route.ts",
+    "app/api/search/route.ts",
+    "app/search/page.tsx",
+    "components/search/SearchView.tsx",
+    "components/site-header.tsx",
+    "db/schema/insights.prisma",
+    "db/schema/migrations/20261231100000_search_embeddings/migration.sql",
+    "db/schema/schema.prisma",
+    "inngest/index.ts",
+    "inngest/stockResearch/stockResearchPipeline.ts",
+    "inngest/storyReadyPipeline.ts",
+    "package.json",
+    "repositories/search.ts",
+    "scripts/backfillSearchIndex.ts",
+    "services/search/indexContent.ts",
+    "services/search/rankHits.ts",
+    "services/search/search.test.ts",
+    "services/search/searchService.ts",
+    "services/search/searchTypes.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 12,
+    "cache_creation_tokens": 138918,
+    "cache_read_tokens": 1581496,
+    "output_tokens": 8957,
+    "api_call_count": 6
+  }
+}
