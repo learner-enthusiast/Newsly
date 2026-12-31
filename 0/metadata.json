@@ -1,0 +1,181 @@
+{
+  "cli_version": "0.11.4",
+  "checkpoint_id": "01MB5697XTBMST3HTCTVX0YC2C",
+  "session_id": "f46aef8f-6408-493e-9d30-8dd774b6790c",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-31T04:38:44.115574424Z",
+  "branch": "feat/ui-ai-upgrade",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-6",
+  "turn_id": "3f7294cde1fb",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 58,
+    "cache_creation_tokens": 506305,
+    "cache_read_tokens": 4089728,
+    "output_tokens": 42666,
+    "api_call_count": 24
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01PifANtJgHTYLpNfXPkr8iL",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "gsap-react"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "3f7294cde1fb",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 230,
+        "end": 231,
+        "entry_ids": [
+          "708981bd-6424-46b5-8ac7-f8145bf029af"
+        ],
+        "tool_use_id": "toolu_01PifANtJgHTYLpNfXPkr8iL"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01PifANtJgHTYLpNfXPkr8iL"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: gsap-react",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_018uEizs1xgf4jbUdHarjbEv",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "gsap-scrolltrigger"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "3f7294cde1fb",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 234,
+        "end": 235,
+        "entry_ids": [
+          "e54d3db3-70ff-4001-9cca-9c75a64b2652"
+        ],
+        "tool_use_id": "toolu_018uEizs1xgf4jbUdHarjbEv"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_018uEizs1xgf4jbUdHarjbEv"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: gsap-scrolltrigger",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01RVD4bvH5U9yjV4Bb9pYKeL",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "inngest-realtime"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "3f7294cde1fb",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 238,
+        "end": 239,
+        "entry_ids": [
+          "4497433c-eabb-4195-b0f6-bc309473bd7f"
+        ],
+        "tool_use_id": "toolu_01RVD4bvH5U9yjV4Bb9pYKeL"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01RVD4bvH5U9yjV4Bb9pYKeL"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: inngest-realtime",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 1
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    },
+    {
+      "checkpoint_number": 2,
+      "user_lines_added": 6086,
+      "user_lines_removed": 1,
+      "agent_lines_added": 190,
+      "agent_lines_removed": 113,
+      "user_added_per_file": {
+        ".agents/skills/choreograph/RECIPES.md": 287,
+        ".agents/skills/choreograph/SKILL.md": 174,
+        ".agents/skills/emil-design-eng/RECIPES.md": 357,
+        ".agents/skills/emil-design-eng/SKILL.md": 223,
+        ".agents/skills/emil-design-eng/TECHNIQUES.md": 114,
+        ".agents/skills/fix-layout-shift/CATALOG.md": 191,
+        ".agents/skills/fix-layout-shift/SKILL.md": 184,
+        ".agents/skills/gsap-core/SKILL.md": 254,
+        ".agents/skills/gsap-performance/SKILL.md": 79,
+        ".agents/skills/gsap-plugins/SKILL.md": 433,
+        ".agents/skills/gsap-react/SKILL.md": 136,
+        ".agents/skills/gsap-scrolltrigger/SKILL.md": 296,
+        ".agents/skills/gsap-timeline/SKILL.md": 107,
+        ".agents/skills/gsap-utils/SKILL.md": 284,
+        ".agents/skills/improve-animations/AUDIT.md": 102,
+        ".agents/skills/improve-animations/FIND.md": 125,
+        ".agents/skills/improve-animations/INTERRUPT.md": 59,
+        ".agents/skills/improve-animations/PERFORMANCE.md": 211,
+        ".agents/skills/improve-animations/PLAN-TEMPLATE.md": 72,
+        ".agents/skills/improve-animations/REMOVE.md": 153,
+        ".agents/skills/improve-animations/REVIEW.md": 111,
+        ".agents/skills/improve-animations/RULES.md": 156,
+        ".agents/skills/improve-animations/SKILL.md": 66,
+        ".claude/CLAUDE.md": 3,
+        ".claude/settings.json": 31,
+        ".claude/settings.json.graphify-bak": 101,
+        ".claude/skills/graphify/.graphify_version": 1,
+        ".claude/skills/graphify/SKILL.md": 820,
+        ".claude/skills/graphify/references/add-watch.md": 56,
+        ".claude/skills/graphify/references/exports.md": 91,
+        ".claude/skills/graphify/references/extraction-spec.md": 86,
+        ".claude/skills/graphify/references/github-and-merge.md": 46,
+        ".claude/skills/graphify/references/hooks.md": 48,
+        ".claude/skills/graphify/references/query.md": 319,
+        ".claude/skills/graphify/references/transcribe.md": 52,
+        ".claude/skills/graphify/references/update.md": 233,
+        ".gitignore": 3,
+        ".graphifyignore": 11,
+        "CLAUDE.md": 11
+      },
+      "user_removed_per_file": {
+        ".claude/settings.json": 1
+      }
+    }
+  ]
+}
