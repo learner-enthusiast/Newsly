@@ -235,7 +235,7 @@ export function firecrawlScrapeCredits(
   );
 }
 
-/** Not used by the app today; here so search can be tracked if it's adopted. */
+/** Backup web and news search (`SERP/firecrawlFallback.ts`). */
 export function firecrawlSearchCredits(input: {
   resultCount: number;
   scrapedResults?: unknown[];

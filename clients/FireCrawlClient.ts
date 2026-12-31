@@ -1,7 +1,7 @@
 import { Firecrawl } from "firecrawl";
 import { z } from "zod";
 import { tool } from "@/lib/observability";
-import { trackFirecrawlScrape } from "@/lib/usage/providerUsage";
+import { trackFirecrawlScrape, trackFirecrawlSearch } from "@/lib/usage/providerUsage";
 
 const firecrawlEnvSchema = z.object({
   apiKey: z.string().min(1, "FIRECRAWL_API_KEY is required"),
@@ -12,6 +12,17 @@ const scrapeParamsSchema = z.object({
   formats: z.array(z.enum(["markdown", "html"])).default(["markdown"]),
   onlyMainContent: z.boolean().default(true),
 });
+
+const searchParamsSchema = z.object({
+  query: z.string().min(1),
+  source: z.enum(["web", "news"]),
+  limit: z.number().int().min(1).max(20).default(10),
+  tbs: z.string().min(1).optional(),
+  location: z.string().min(1).optional(),
+  country: z.string().length(2).optional(),
+});
+
+export type FirecrawlSearchParams = z.input<typeof searchParamsSchema>;
 
 export type FirecrawlClientOptions = {
   apiKey?: string;
@@ -45,8 +56,17 @@ export function createFirecrawlClient(options: FirecrawlClientOptions = {}) {
     );
   }
 
+  async function search(params: FirecrawlSearchParams) {
+    const { query, source, ...options } = searchParamsSchema.parse(params);
+    const firecrawl = resolveClient();
+    return trackFirecrawlSearch({ source, limit: options.limit }, () =>
+      firecrawl.search(query, { sources: [source], timeout: 30_000, ...options }),
+    );
+  }
+
   return {
     scrape: tool("firecrawl.scrape", scrape),
+    search: tool("firecrawl.search", search),
 
     /** Remaining credits and current billing period (free; used by reconcile). */
     creditUsage() {

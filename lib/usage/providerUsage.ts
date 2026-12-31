@@ -9,6 +9,7 @@ import { currentRunContext, traceLog } from "@/lib/observability";
 import {
   classifySerpError,
   firecrawlScrapeCredits,
+  firecrawlSearchCredits,
   serpArchiveCredits,
   serpErrorMessage,
   serpSearchCredits,
@@ -278,4 +279,35 @@ export async function trackFirecrawlScrape<T>(
     detail: { ...requestDetail, ...firecrawlResponseDetail(response) },
   }));
   return response;
+}
+
+/** Wrap one Firecrawl search. Records result counts only, never the query. */
+export async function trackFirecrawlSearch<
+  T extends { web?: unknown[]; news?: unknown[] },
+>(detail: { source: string; limit: number }, call: () => Promise<T>): Promise<T> {
+  const started = performance.now();
+  const save = (
+    resultCount: number,
+    httpStatus: number | null,
+    extra: Record<string, unknown>,
+  ) =>
+    record(() => ({
+      provider: "firecrawl",
+      operation: "search",
+      decision: firecrawlSearchCredits({ resultCount }),
+      httpStatus,
+      durationMs: Math.round(performance.now() - started),
+      detail: { ...detail, ...extra },
+    }));
+  try {
+    const response = await call();
+    const resultCount = (response.web?.length ?? 0) + (response.news?.length ?? 0);
+    save(resultCount, 200, { resultCount });
+    return response;
+  } catch (error) {
+    save(0, sdkErrorStatus(error), {
+      error: truncate(error instanceof Error ? error.message : String(error)),
+    });
+    throw error;
+  }
 }

@@ -1,4 +1,6 @@
 import { serpClient, type SerpSearchParams } from "@/clients/serpCleint";
+import { firecrawlSearchFallback } from "@/SERP/firecrawlFallback";
+import { cachedSearch, SEARCH_TTL_MS } from "@/SERP/searchCache";
 import { z } from "zod";
 
 type SerpEngineSearchParams = Omit<SerpSearchParams, "engine"> &
@@ -228,18 +230,19 @@ async function searchGoogle<T = unknown>(
     ...(typeof rest.timeout === "number" ? { timeout: rest.timeout } : {}),
   };
 
-  const basePayload = await client.search({
-    ...withGoogleWebQuery(rest),
-    engine: "google",
+  const query = withGoogleWebQuery(rest);
+  const enriched = await cachedSearch({
+    tool: "serp.google",
+    params: { ...query, trigger_ai_overview: shouldFetchAiOverview },
+    ttlMs: SEARCH_TTL_MS.web,
+    run: async () => {
+      const basePayload = await client.search({ ...query, engine: "google" });
+      return shouldFetchAiOverview
+        ? enrichGoogleSearchWithAiOverview(basePayload, followUpParams, client)
+        : basePayload;
+    },
+    fallback: () => firecrawlSearchFallback("web", query),
   });
-
-  const enriched = shouldFetchAiOverview
-    ? await enrichGoogleSearchWithAiOverview(
-        basePayload,
-        followUpParams,
-        client,
-      )
-    : basePayload;
 
   if (responseSchema) {
     return responseSchema.parse(enriched);
@@ -263,10 +266,15 @@ async function searchGoogleNews<T = unknown>(
   responseSchema?: z.ZodType<T>,
   client = serpClient,
 ): Promise<T> {
-  return client.search(
-    { ...withGoogleNewsParams(params), engine: "google_news" },
-    responseSchema,
-  );
+  const query = withGoogleNewsParams(params);
+  const payload = await cachedSearch({
+    tool: "serp.google_news",
+    params: query,
+    ttlMs: SEARCH_TTL_MS.news,
+    run: () => client.search({ ...query, engine: "google_news" }),
+    fallback: () => firecrawlSearchFallback("news", query),
+  });
+  return responseSchema ? responseSchema.parse(payload) : (payload as T);
 }
 
 async function searchGoogleNewsTab<T = unknown>(
@@ -274,14 +282,15 @@ async function searchGoogleNewsTab<T = unknown>(
   responseSchema?: z.ZodType<T>,
   client = serpClient,
 ): Promise<T> {
-  return client.search(
-    {
-      ...withGoogleWebQuery(params),
-      engine: "google",
-      tbm: "nws",
-    },
-    responseSchema,
-  );
+  const query = withGoogleWebQuery(params);
+  const payload = await cachedSearch({
+    tool: "serp.google_news_tab",
+    params: query,
+    ttlMs: SEARCH_TTL_MS.news,
+    run: () => client.search({ ...query, engine: "google", tbm: "nws" }),
+    fallback: () => firecrawlSearchFallback("news", query),
+  });
+  return responseSchema ? responseSchema.parse(payload) : (payload as T);
 }
 
 async function searchGoogleAiMode<T = unknown>(
@@ -319,10 +328,14 @@ async function searchYoutube<T = unknown>(
   responseSchema?: z.ZodType<T>,
   client = serpClient,
 ): Promise<T> {
-  return client.search(
-    { ...withYoutubeSearchQuery(params), engine: "youtube" },
-    responseSchema,
-  );
+  const query = withYoutubeSearchQuery(params);
+  const payload = await cachedSearch({
+    tool: "serp.youtube",
+    params: query,
+    ttlMs: SEARCH_TTL_MS.youtube,
+    run: () => client.search({ ...query, engine: "youtube" }),
+  });
+  return responseSchema ? responseSchema.parse(payload) : (payload as T);
 }
 
 type YoutubeVideoTranscriptParams = SerpEngineSearchParams & {
@@ -347,10 +360,14 @@ async function searchYoutubeVideoTranscript<T = unknown>(
   responseSchema?: z.ZodType<T>,
   client = serpClient,
 ): Promise<T> {
-  return client.search(
-    { ...withYoutubeVideoId(params), engine: "youtube_video_transcript" },
-    responseSchema,
-  );
+  const query = withYoutubeVideoId(params);
+  const payload = await cachedSearch({
+    tool: "serp.youtube_transcript",
+    params: query,
+    ttlMs: SEARCH_TTL_MS.transcript,
+    run: () => client.search({ ...query, engine: "youtube_video_transcript" }),
+  });
+  return responseSchema ? responseSchema.parse(payload) : (payload as T);
 }
 
 type GoogleMapsAutocompleteSearchParams = SerpEngineSearchParams & {
