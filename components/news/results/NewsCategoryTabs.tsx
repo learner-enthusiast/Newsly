@@ -4,8 +4,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { countStoriesByCategory } from "@/services/news/newsRequestDisplay";
 import type { SerializedNewsStory } from "@/services/news/newsRequestTypes";
 import { cn } from "@/lib/utils";
-import gsap from "gsap";
-import { useLayoutEffect, useRef } from "react";
 
 export const ALL_STORIES_TAB = "__all__";
 
@@ -22,27 +20,8 @@ export function NewsCategoryTabs({
   onValueChange,
   className,
 }: NewsCategoryTabsProps) {
-  const listWrapRef = useRef<HTMLDivElement>(null);
   const counts = countStoriesByCategory(stories);
   const total = stories.length;
-
-  useLayoutEffect(() => {
-    const list = listWrapRef.current;
-    if (!list) {
-      return;
-    }
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduceMotion) {
-      return;
-    }
-    gsap.fromTo(
-      list,
-      { opacity: 0.85, y: 4 },
-      { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" },
-    );
-  }, [value]);
 
   if (total === 0) {
     return null;
@@ -54,7 +33,7 @@ export function NewsCategoryTabs({
       onValueChange={(next) => onValueChange(String(next))}
       className={cn("w-full min-w-0", className)}
     >
-      <div ref={listWrapRef} className="w-full min-w-0">
+      <div className="w-full min-w-0">
         <TabsList
           variant="line"
           className="h-auto w-full max-w-full flex-wrap justify-start gap-x-3 gap-y-1 bg-transparent p-0 pb-1.5"

@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 import {
   deriveProgressSteps,
   formatNewsScopeLabel,
+  readingSourcesLog,
+  sourcesFromLoadingLogs,
   sanitizeNewsRequestError,
 } from "./newsRequestProgress";
 
@@ -28,6 +30,30 @@ describe("deriveProgressSteps", () => {
   it("marks all steps done on success", () => {
     const steps = deriveProgressSteps(["Request accepted"], "success");
     assert.ok(steps.every((step) => step.state === "done"));
+  });
+});
+
+describe("reading sources", () => {
+  it("round-trips publishers through the log without duplicates", () => {
+    const line = readingSourcesLog([
+      "https://www.reuters.com/a",
+      "https://reuters.com/b",
+      "https://livemint.com/c",
+      "not a url",
+    ]);
+    assert.deepEqual(sourcesFromLoadingLogs(["Pipeline started.", line, line]), [
+      "reuters.com",
+      "livemint.com",
+    ]);
+  });
+
+  it("shows source checking as the active step while articles are read", () => {
+    const steps = deriveProgressSteps([readingSourcesLog(["https://a.com"])], "pending");
+    assert.equal(steps[2]?.state, "active");
+  });
+
+  it("names no source when there is none", () => {
+    assert.deepEqual(sourcesFromLoadingLogs([readingSourcesLog([])]), []);
   });
 });
 

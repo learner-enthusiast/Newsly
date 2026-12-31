@@ -18,6 +18,10 @@ import {
   NEWS_BRIEFING_OVERDUE_MESSAGES,
   ShimmerLoadingStatus,
 } from "@/components/ui/shimmer-loading-status";
+import {
+  activeProgressStepLabel,
+  sourcesFromLoadingLogs,
+} from "@/services/news/newsRequestProgress";
 import { MessageSquare, Newspaper } from "lucide-react";
 import Link from "next/link";
 
@@ -26,6 +30,7 @@ type NewsGenerationWaitPanelProps = {
   overdue: boolean;
   catchingUp: boolean;
   mode?: "initial" | "rerun";
+  loadingLogs?: string[];
 };
 
 export function NewsGenerationWaitPanel({
@@ -33,9 +38,16 @@ export function NewsGenerationWaitPanel({
   overdue,
   catchingUp,
   mode = "initial",
+  loadingLogs,
 }: NewsGenerationWaitPanelProps) {
   const rounded = Math.round(percent);
   const isRerun = mode === "rerun";
+  const stage = catchingUp
+    ? null
+    : isRerun
+      ? loadingLogs?.at(-1)?.split(":")[0]
+      : activeProgressStepLabel(loadingLogs, "pending");
+  const sources = sourcesFromLoadingLogs(loadingLogs);
 
   return (
     <Card className="shadow-editorial">
@@ -59,11 +71,29 @@ export function NewsGenerationWaitPanel({
       <CardContent className="flex flex-col gap-5">
         <Progress value={rounded} className="w-full">
           <div className="flex w-full items-center gap-2">
-            <ProgressLabel>Research progress</ProgressLabel>
+            <ProgressLabel>{stage ?? "Research progress"}</ProgressLabel>
             <Spinner className="text-accent" />
             <ProgressValue />
           </div>
         </Progress>
+
+        {sources.length > 0 ? (
+          <div className="flex flex-col gap-2" aria-live="polite">
+            <p className="text-sm font-medium">
+              Reading {sources.length} {sources.length === 1 ? "source" : "sources"}
+            </p>
+            <ul className="flex flex-wrap gap-1.5">
+              {sources.map((source) => (
+                <li
+                  key={source}
+                  className="rounded-md border border-border/60 bg-muted/50 px-2 py-1 text-xs text-muted-foreground"
+                >
+                  {source}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         {overdue ? (
           <ShimmerLoadingStatus

@@ -21,7 +21,7 @@ export const USER_FACING_LOG_MARKERS: Array<{
   { logIncludes: "Retrying failed", completedThroughStep: 0 },
   { logIncludes: "Search queries planned", completedThroughStep: 1 },
   { logIncludes: "Finding relevant stories", completedThroughStep: 1 },
-  { logIncludes: "Reading and checking articles", completedThroughStep: 2 },
+  { logIncludes: "Reading and checking articles", completedThroughStep: 1 },
   { logIncludes: "Checking sources", completedThroughStep: 2 },
   { logIncludes: "Organizing the news", completedThroughStep: 3 },
   { logIncludes: "Preparing your briefing", completedThroughStep: 4 },
@@ -33,6 +33,31 @@ export const USER_FACING_LOG_MARKERS: Array<{
   { logIncludes: "Adding new stories", completedThroughStep: 3 },
   { logIncludes: "Your briefing has been refreshed", completedThroughStep: 4 },
 ];
+
+const READING_LOG_PREFIX = "Reading and checking articles:";
+
+/** Log line naming the publishers being read. The wait panel shows them as they arrive. */
+export function readingSourcesLog(urls: string[]): string {
+  const domains = new Set<string>();
+  for (const url of urls) {
+    if (URL.canParse(url)) {
+      domains.add(new URL(url).hostname.replace(/^www\./, ""));
+    }
+  }
+  return domains.size > 0
+    ? `${READING_LOG_PREFIX} ${[...domains].join(", ")}`
+    : "Reading and checking articles.";
+}
+
+/** Publishers named by `readingSourcesLog`, first seen first. */
+export function sourcesFromLoadingLogs(loadingLogs: string[] | undefined): string[] {
+  const domains = (loadingLogs ?? [])
+    .filter((line) => line.startsWith(READING_LOG_PREFIX))
+    .flatMap((line) => line.slice(READING_LOG_PREFIX.length).split(","))
+    .map((domain) => domain.trim())
+    .filter(Boolean);
+  return [...new Set(domains)];
+}
 
 export type NewsProgressStepState = "done" | "active" | "pending";
 

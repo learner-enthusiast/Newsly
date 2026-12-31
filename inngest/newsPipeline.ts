@@ -177,6 +177,7 @@ import {
   fetchYoutubeTranscriptsByVideoIds,
   selectYoutubeVideosForNewsResearch,
 } from "@/services/news/youtubeResearch";
+import { readingSourcesLog } from "@/services/news/newsRequestProgress";
 import {
   newsPipelineCompletedNotification,
   newsPipelineFailedNotification,
@@ -510,6 +511,10 @@ export const newsPipelineFunction = inngest.createFunction(
           const scraped = await step.run(
             "scrape-selected-articles",
             async () => {
+              await appendNewsRequestLoadingLog(
+                newsRequest.id,
+                readingSourcesLog(ranking.selected.map((row) => row.url)),
+              );
               const result = await scrapeAndCleanArticles({
                 config,
                 selected: ranking.selected,

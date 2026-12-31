@@ -166,6 +166,7 @@ import {
   resolveArticleImageUrl,
   resolveNewsStoryImageUrl,
 } from "@/services/news/articleImageUrl";
+import { readingSourcesLog } from "@/services/news/newsRequestProgress";
 import { scrapeAndCleanUrl } from "@/services/firecrawl/scrapeUrls";
 import {
   analyzeYoutubeTranscriptsInParallel,
@@ -490,6 +491,13 @@ export const newsRerunPipelineFunction = inngest.createFunction(
               !isTradingRecommendationArticle({ title: article.title }),
           )
           .slice(0, scrapeBudget);
+
+        if (selected.length > 0) {
+          await appendNewsRequestLoadingLog(
+            newsRequestId,
+            readingSourcesLog(selected.map((row) => row.url)),
+          );
+        }
 
         const cleanedRows = await Promise.all(
           selected.map(async (article) => {

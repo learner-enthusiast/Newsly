@@ -25,9 +25,14 @@ import { useRecentNewsRequests } from "@/hooks/useRecentNewsRequests";
 import { useNewsBriefingProgress } from "@/hooks/useNewsBriefingProgress";
 import type { NewsRequestResultPayload } from "@/services/news/newsRequestTypes";
 import { cn } from "@/lib/utils";
+import { prefersReducedMotion } from "@/lib/motion";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { Flip } from "gsap/Flip";
 import { ListFilter, PanelRight } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
+
+gsap.registerPlugin(useGSAP, Flip);
 
 type NewsResultsViewProps = {
   newsId: string;
@@ -76,6 +81,7 @@ export function NewsResultsView({
   const leftRef = useRef<HTMLElement>(null);
   const rightRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const flipState = useRef<Flip.FlipState | null>(null);
 
   const filteredStories = filterStoriesByCategoryTab(stories, categoryTab);
   const isRerunning = request?.isRerunning === true;
@@ -87,57 +93,50 @@ export function NewsResultsView({
     rerunStartedAtMs,
   );
 
-  useLayoutEffect(() => {
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduceMotion || !request) {
-      return;
-    }
-    const ctx = gsap.context(() => {
-      const targets = [
-        headerRef.current,
-        leftRef.current,
-        rightRef.current,
-        listRef.current,
-      ].filter(Boolean);
+  useGSAP(
+    () => {
+      if (prefersReducedMotion() || !request) {
+        return;
+      }
       gsap.fromTo(
-        targets,
+        [headerRef.current, leftRef.current, rightRef.current, listRef.current].filter(
+          Boolean,
+        ),
         { opacity: 0, y: 10 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.35,
-          stagger: 0.08,
-          ease: "power2.out",
-        },
+        { opacity: 1, y: 0, duration: 0.35, stagger: 0.08, ease: "power2.out" },
       );
-    });
-    return () => ctx.revert();
-    // Animate once per request load/status transition.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- request identity tracked via id + status
-  }, [request?.id, request?.status]);
+    },
+    // Once per request load or status change.
+    { dependencies: [request?.id, request?.status], revertOnUpdate: true },
+  );
 
-  useLayoutEffect(() => {
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduceMotion || !listRef.current) {
-      return;
+  function changeCategory(next: string) {
+    if (listRef.current && !prefersReducedMotion()) {
+      flipState.current = Flip.getState(
+        listRef.current.querySelectorAll("[data-story-card]"),
+      );
     }
-    const cards = listRef.current.querySelectorAll("[data-story-card]");
-    gsap.fromTo(
-      cards,
-      { opacity: 0, y: 8 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.28,
-        stagger: 0.06,
+    setCategoryTab(next);
+  }
+
+  // Cards that stay slide to their new place; cards that join fade in.
+  useGSAP(
+    () => {
+      const state = flipState.current;
+      flipState.current = null;
+      if (!state || !listRef.current) {
+        return;
+      }
+      Flip.from(state, {
+        targets: listRef.current.querySelectorAll("[data-story-card]"),
+        duration: 0.35,
         ease: "power2.out",
-      },
-    );
-  }, [categoryTab, filteredStories.length, request?.id]);
+        onEnter: (cards) =>
+          gsap.fromTo(cards, { opacity: 0 }, { opacity: 1, duration: 0.25 }),
+      });
+    },
+    { dependencies: [categoryTab], scope: listRef },
+  );
 
   if (!request) {
     return null;
@@ -246,6 +245,7 @@ export function NewsResultsView({
               overdue={briefing.overdue}
               catchingUp={briefing.catchingUp && !isPending && !isRerunning}
               mode={isRerunning ? "rerun" : "initial"}
+              loadingLogs={request.loadingLogs}
             />
           ) : null}
 
@@ -258,7 +258,7 @@ export function NewsResultsView({
               <NewsCategoryTabs
                 stories={stories}
                 value={categoryTab}
-                onValueChange={setCategoryTab}
+                onValueChange={changeCategory}
               />
               <div ref={listRef} className="flex flex-col gap-4">
                 {filteredStories.map((story, index) => (
