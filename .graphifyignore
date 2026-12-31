@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.agents/
+.claude/
+.windsurf/
+.cursor/
+.entire/
+vendor/
+db/generated/
+public/
+.env*
