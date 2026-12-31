@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { MobileAppNav } from "@/components/nav/MobileAppNav";
 import { ProGatedNavLink } from "@/components/nav/ProGatedNavLink";
+import { ThemeToggle } from "@/components/nav/ThemeToggle";
 import { SIGNED_IN_APP_NAV } from "@/components/nav/signedInAppNav";
 import { Code } from "lucide-react";
 import Link from "next/link";
@@ -62,6 +63,7 @@ export function SiteHeader() {
         </Show>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
           <Show when="signed-out">
             <SignInButton mode="modal">
               <button

@@ -12,7 +12,7 @@ export function KeyTakeaways({ items }: KeyTakeawaysProps) {
   }
 
   return (
-    <div className="rounded-xl border border-accent/35 bg-[#fde2d2]/35 p-4">
+    <div className="rounded-xl border border-accent/35 bg-[#fde2d2]/35 dark:bg-[#c85d3f]/20 p-4">
       <h4 className="flex items-center gap-2 text-sm font-semibold">
         <Sparkles className="size-4 text-[#c85d3f]" aria-hidden />
         Key Takeaways

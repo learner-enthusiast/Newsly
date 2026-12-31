@@ -58,7 +58,7 @@ export function ChatHistoryItem({
     <div
       className={cn(
         "group flex w-full items-stretch gap-0.5 rounded-xl",
-        active && "bg-[#fde2d2]/70 ring-1 ring-[#f0c4a8]/80",
+        active && "bg-[#fde2d2]/70 dark:bg-[#c85d3f]/20 ring-1 ring-[#f0c4a8]/80 dark:ring-[#c85d3f]/40",
       )}
     >
       <button

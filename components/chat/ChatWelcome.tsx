@@ -17,7 +17,7 @@ export function ChatWelcome({ onPrompt, disabled = false }: ChatWelcomeProps) {
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <span
-          className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#fde2d2]/80 text-[#c85d3f]"
+          className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#fde2d2]/80 dark:bg-[#c85d3f]/20 text-[#c85d3f]"
           aria-hidden
         >
           <Bot className="size-7" />

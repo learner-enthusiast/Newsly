@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { ClerkModalBridge } from "@/components/auth/ClerkModalBridge";
 import { HideOnLanding } from "@/components/nav/HideOnLanding";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
@@ -28,6 +29,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // next-themes sets the theme class before React hydrates.
+      suppressHydrationWarning
       // The landing (`/`) scrolls smoothly; this lets Next disable it during route changes.
       data-scroll-behavior="smooth"
       className={cn(
@@ -40,24 +43,26 @@ export default function RootLayout({
       )}
     >
       <body className="h-dvh overflow-hidden bg-background text-foreground">
-        <ClerkProvider>
-          <TooltipProvider>
-            <div data-app-shell className="flex h-full min-h-0 flex-col overflow-hidden">
-              <SyncLocalUser />
-              <Suspense fallback={null}>
-                <ClerkModalBridge />
-              </Suspense>
-              <SiteHeader />
-              <div data-app-shell className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                {children}
+        <ThemeProvider>
+          <ClerkProvider>
+            <TooltipProvider>
+              <div data-app-shell className="flex h-full min-h-0 flex-col overflow-hidden">
+                <SyncLocalUser />
+                <Suspense fallback={null}>
+                  <ClerkModalBridge />
+                </Suspense>
+                <SiteHeader />
+                <div data-app-shell className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                  {children}
+                </div>
+                <HideOnLanding>
+                  <SiteFooter />
+                </HideOnLanding>
+                <Toaster richColors closeButton position="top-center" />
               </div>
-              <HideOnLanding>
-                <SiteFooter />
-              </HideOnLanding>
-              <Toaster richColors closeButton position="top-center" />
-            </div>
-          </TooltipProvider>
-        </ClerkProvider>
+            </TooltipProvider>
+          </ClerkProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

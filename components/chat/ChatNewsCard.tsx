@@ -29,7 +29,7 @@ export function ChatNewsCard({
     <article className="w-full max-w-xs overflow-hidden rounded-xl border border-border/60 bg-card shadow-paper">
       <div
         className={cn(
-          "relative mx-3 mt-3 aspect-[4/3] overflow-hidden rounded-lg bg-linear-to-br from-[#fde2d2]/80 via-muted/40 to-secondary/50",
+          "relative mx-3 mt-3 aspect-[4/3] overflow-hidden rounded-lg bg-linear-to-br from-[#fde2d2]/80 dark:from-[#c85d3f]/25 via-muted/40 to-secondary/50",
           showImage && "bg-muted",
         )}
       >

@@ -40,7 +40,7 @@ export function AssistantMessage({
       data-chat-message="assistant"
     >
       <span
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fde2d2] text-[#c85d3f]"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fde2d2] dark:bg-[#c85d3f]/20 text-[#c85d3f]"
         aria-hidden
       >
         <Bot className="size-4" />

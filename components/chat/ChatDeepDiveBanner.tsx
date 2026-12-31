@@ -13,7 +13,7 @@ export function ChatDeepDiveBanner({ title }: ChatDeepDiveBannerProps) {
   }
 
   return (
-    <div className="rounded-xl border border-[#f0c4a8]/70 bg-[#fde2d2]/40 px-4 py-3">
+    <div className="rounded-xl border border-[#f0c4a8]/70 dark:border-[#c85d3f]/40 bg-[#fde2d2]/40 dark:bg-[#c85d3f]/20 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline" className="gap-1">
           <Newspaper className="size-3" aria-hidden />
