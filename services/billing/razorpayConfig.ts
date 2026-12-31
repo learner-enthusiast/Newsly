@@ -14,9 +14,6 @@ export function getRazorpayServerConfig(): RazorpayServerConfig {
   const keyId = read("RAZORPAY_KEY_ID");
   const keySecret = read("RAZORPAY_KEY_SECRET");
   const publicKeyFromEnv = read("NEXT_PUBLIC_RAZORPAY_KEY_ID");
-  console.log("keyId", keyId);
-  console.log("keySecret", keySecret);
-  console.log("publicKeyFromEnv", publicKeyFromEnv);
   if (!keyId || !keySecret) {
     throw new Error(
       "Razorpay is not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.",
